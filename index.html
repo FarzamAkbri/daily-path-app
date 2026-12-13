@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>مسیریاب روزانه</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="برنامه‌ریز روزانه و بازی‌وار مشترک برای یک زوج — کاملاً مستقل، بدون نیاز به هیچ سرویس آمریکایی. داده‌ها روی خودِ گوشی ذخیره می‌شن و همگام‌سازی از طریق ربات تلگرام انجام می‌شه.">
+<meta name="theme-color" content="#d6628a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مسیریاب">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23fdf4f6'/%3E%3Cpath d='M50 78C20 58 10 38 10 24C10 10 22 2 34 2C42 2 48 8 50 14C52 8 58 2 66 2C78 2 90 10 90 24C90 38 80 58 50 78Z' fill='%23d6628a'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23fdf4f6'/%3E%3Cpath d='M50 78C20 58 10 38 10 24C10 10 22 2 34 2C42 2 48 8 50 14C52 8 58 2 66 2C78 2 90 10 90 24C90 38 80 58 50 78Z' fill='%23d6628a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fdf4f6; --surface:#ffffff; --surface-2:#fbe9ee; --text:#2b1620; --muted:#8a6a74;
+    --border:#f3d9e1; --accent:#d6628a; --accent-ink:#ffffff; --urgent:#b4452c; --urgent-bg:#fbeae5;
+    --good:#3f7a4f; --good-bg:#e7f2e8; --warn:#9c7a1f; --warn-bg:#f8f0dc;
+    --font-display:'Vazirmatn',Tahoma,sans-serif; --font-body:'Vazirmatn',Tahoma,sans-serif;
+    --radius-lg:18px; --radius-md:12px; --radius-sm:9px;
+  }
+  @media (prefers-color-scheme: dark){ :root{
+    --bg:#201418; --surface:#2a1a20; --surface-2:#331f27; --text:#f5e6ea; --muted:#c79aa6;
+    --border:#44303a; --accent:#f08bab; --accent-ink:#2b1620; --urgent:#e58266; --urgent-bg:#3a241d;
+    --good:#8fcf9f; --good-bg:#1f3225; --warn:#e3c067; --warn-bg:#352a13;
+  }}
+  *{box-sizing:border-box}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  html{-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);line-height:1.6;transition:background-color .25s ease,color .25s ease}
+  button,input,select,textarea{font-family:inherit;color:inherit}
+  button{transition:transform .12s ease, opacity .12s ease}
+  button:active{transform:scale(.96)}
+  @media (prefers-reduced-motion:reduce){ button:active{transform:none} }
+</style>
+</head>
+<body>
+
+<div id="setupScreen" style="display:none;max-width:480px;margin:0 auto;padding:28px 18px 60px;font-family:var(--font-body)"></div>
+
+<div id="appRoot" style="display:none">
+
+<header style="position:sticky;top:0;z-index:5;background:color-mix(in srgb, var(--bg) 86%, transparent);backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);border-bottom:1px solid var(--border)">
+  <style>
+    .hdr-wrap{max-width:760px;margin:0 auto;padding:14px 16px 10px}
+    .hdr-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .hdr-title{font-family:var(--font-display);font-weight:800;font-size:1.3rem;margin:0;letter-spacing:-0.01em}
+    .hdr-sub{color:var(--muted);font-size:.85rem;margin:2px 0 0}
+    .hdr-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .icon-btn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1rem;flex-shrink:0}
+    .person-switch{display:flex;background:var(--surface-2);border:1px solid var(--border);border-radius:999px;padding:3px;gap:2px}
+    .person-switch button{border:none;background:transparent;color:var(--muted);font-family:inherit;font-size:.85rem;padding:6px 14px;border-radius:999px;cursor:pointer;display:flex;align-items:center;gap:5px}
+    .person-switch button.active{background:var(--accent);color:var(--accent-ink);font-weight:600}
+    .cheer-btn{border:1px dashed var(--accent);background:transparent;color:var(--accent);font-family:inherit;font-size:.8rem;padding:6px 12px;border-radius:999px;cursor:pointer}
+    .tabs{display:flex;gap:6px;margin-top:12px;overflow-x:auto;scrollbar-width:none}
+    .tabs::-webkit-scrollbar{display:none}
+    .tab-btn{flex:0 0 auto;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:inherit;font-size:.86rem;font-weight:500;padding:9px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
+    .tab-btn.active{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+    .tab-btn:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+    .err-toast{position:fixed;bottom:16px;inset-inline:16px;max-width:420px;margin:0 auto;background:var(--urgent);color:#fff;border-radius:var(--radius-md);padding:12px 16px;font-size:.85rem;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:60;display:flex;justify-content:space-between;gap:10px;align-items:center}
+    .pop-panel{position:absolute;top:calc(100% + 8px);left:16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);box-shadow:0 14px 36px rgba(0,0,0,.2);padding:14px;width:min(320px,88vw);max-height:76vh;overflow:auto;z-index:40}
+    .swatch-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+    .swatch{width:34px;height:34px;border-radius:50%;border:2px solid transparent;cursor:pointer;flex-shrink:0}
+    .swatch.active{border-color:var(--text)}
+    .emoji-row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+    .emoji-pick{border:1px solid var(--border);background:var(--surface-2);border-radius:10px;width:36px;height:36px;font-size:1.15rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .emoji-pick.active{border-color:var(--accent);background:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+    .field-label{display:block;font-size:.8rem;color:var(--muted);margin:10px 0 4px}
+    .field-input{width:100%;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:8px;padding:8px 10px;font-family:inherit;font-size:.85rem}
+    .btn-primary{border:none;background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:9px 16px;font-family:inherit;font-weight:600;cursor:pointer}
+    .btn-ghost{border:1px solid var(--border);background:transparent;color:var(--text);border-radius:8px;padding:8px 14px;font-family:inherit;cursor:pointer}
+  </style>
+  <div class="hdr-wrap" style="position:relative">
+    <div class="hdr-top">
+      <div>
+        <p class="hdr-title">مسیریاب روزانه</p>
+        <p class="hdr-sub">یک کار فوری، یک مسیر خودخواسته — همین و بس</p>
+      </div>
+      <div class="hdr-actions">
+        <button type="button" class="cheer-btn" id="btnCheer">🫶 دل‌گرمی</button>
+        <div class="person-switch" id="personSwitch" role="tablist" aria-label="نمایش برای"></div>
+        <button type="button" class="icon-btn" id="btnSettings" aria-label="شخصی‌سازی">⚙️</button>
+      </div>
+    </div>
+    <div id="settingsPop" class="pop-panel" style="display:none"></div>
+    <div class="tabs" id="tabBar" role="tablist" aria-label="بخش‌ها">
+      <button class="tab-btn" data-tab="today">امروز</button>
+      <button class="tab-btn" data-tab="notes">یادداشت‌ها</button>
+      <button class="tab-btn" data-tab="tracks">مسیرها</button>
+      <button class="tab-btn" data-tab="week">هفته</button>
+      <button class="tab-btn" data-tab="score">امتیازها</button>
+      <button class="tab-btn" data-tab="care">مراقبت</button>
+    </div>
+  </div>
+</header>
+
+<main style="max-width:760px;margin:0 auto;padding:16px;padding-bottom:60px">
+
+  <div id="connBanner" style="display:none"></div>
+  <div id="cheerBanner"></div>
+  <div id="errToast" class="err-toast" style="display:none"></div>
+
+  <section id="view-today"></section>
+  <section id="view-notes" style="display:none"></section>
+  <section id="view-tracks" style="display:none"></section>
+  <section id="view-week" style="display:none"></section>
+  <section id="view-score" style="display:none"></section>
+  <section id="view-care" style="display:none"></section>
+
+</main>
+
+<footer style="max-width:760px;margin:0 auto;padding:4px 16px 28px;color:var(--muted);font-size:.78rem">
+  همه‌ی داده‌ها فقط روی همین گوشی ذخیره می‌شن و از طریق ربات تلگرام با گوشی طرف مقابل همگام می‌شن — هیچ سروری از این برنامه چیزی نمی‌بینه. برای این‌که شبیه یه اپِ واقعی روی گوشیت باشه، از منوی مرورگر «افزودن به صفحه‌ی اصلی» رو بزن.
+</footer>
+
+</div>
+
+<template id="tpl-dialog-shell">
+  <div class="dlg-backdrop" style="position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50">
+    <div class="dlg-box" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);max-width:460px;width:100%;max-height:85vh;overflow:auto;padding:18px"></div>
+  </div>
+</template>
+
+<script>
+(function(){
+  "use strict";
+
+  // ============================================================================================
+  // utils
+  // ============================================================================================
+  function esc(s){ s = (s===null||s===undefined) ? '' : String(s);
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+  function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+  function pad(n){ return n<10 ? '0'+n : ''+n; }
+  function dateStr(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  function today(){
+    try{ return new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Tehran', year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date()); }
+    catch(e){ return dateStr(new Date()); }
+  }
+  function todayWeekdayFa(){
+    try{ return new Intl.DateTimeFormat('fa-IR', {timeZone:'Asia/Tehran', weekday:'long'}).format(new Date()); }
+    catch(e){ return ''; }
+  }
+  function addDays(dstr, n){ var d=new Date(dstr+'T00:00:00'); d.setDate(d.getDate()+n); return dateStr(d); }
+  function weekdayShortFa(dstr){
+    try{ return new Intl.DateTimeFormat('fa-IR', {timeZone:'Asia/Tehran', weekday:'short'}).format(new Date(dstr+'T12:00:00')); }
+    catch(e){ return ''; }
+  }
+  function dayNum(dstr){ return new Date(dstr+'T12:00:00').getDate(); }
+  function dayIndexFromEpoch(dstr){ return Math.floor(new Date(dstr+'T00:00:00').getTime()/86400000); }
+  function nowTimeTehran(){
+    try{ return new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Tehran', hour:'2-digit', minute:'2-digit', hour12:false}).format(new Date()); }
+    catch(e){ var d=new Date(); return pad(d.getHours())+':'+pad(d.getMinutes()); }
+  }
+  function daysBetween(aStr, bStr){ return Math.round((new Date(bStr+'T00:00:00') - new Date(aStr+'T00:00:00'))/86400000); }
+  var toastTimer = null;
+  function showToast(msg){
+    var el = document.getElementById('errToast');
+    if(!el) return;
+    el.innerHTML = '<span>⚠️ '+esc(msg)+'</span><button type="button" id="toastClose" style="border:none;background:transparent;color:#fff;font-weight:700;cursor:pointer;flex-shrink:0">×</button>';
+    el.style.display='flex';
+    el.querySelector('#toastClose').addEventListener('click', function(){ el.style.display='none'; });
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.style.display='none'; }, 6000);
+  }
+
+  // ============================================================================================
+  // people / palettes / difficulty / note categories
+  // ============================================================================================
+  var PEOPLE_DEFAULT = [ {id:'me', name:'خودم', avatar:'🧑'}, {id:'partner', name:'پارتنر', avatar:'🧑‍🎨'} ];
+  var peopleOverrides = {};
+  function personInfo(id){
+    var d = PEOPLE_DEFAULT.find(function(p){ return p.id===id; }) || {id:id, name:id, avatar:'🙂'};
+    var o = peopleOverrides[id] || {};
+    return { id:id, name: (o.nickname && String(o.nickname).trim()) ? String(o.nickname).trim() : d.name, avatar: o.avatar || d.avatar };
+  }
+  function allPeople(){ return PEOPLE_DEFAULT.map(function(p){ return personInfo(p.id); }); }
+  function otherPerson(pid){ return pid==='me' ? 'partner' : 'me'; }
+  var EMOJI_CHOICES = ['🧑','👩','🧑‍🎨','🧑‍💻','🧑‍🔧','🧑‍🍳','🐱','🐶','🌸','⭐','🔥','🌙'];
+
+  var PALETTES = {
+    pink: { label:'صورتی',
+      light:{bg:'#fdf4f6',surface:'#ffffff',surface2:'#fbe9ee',text:'#2b1620',muted:'#8a6a74',border:'#f3d9e1',accent:'#d6628a',accentInk:'#ffffff'},
+      dark: {bg:'#201418',surface:'#2a1a20',surface2:'#331f27',text:'#f5e6ea',muted:'#c79aa6',border:'#44303a',accent:'#f08bab',accentInk:'#2b1620'} },
+    sage: { label:'سبز ملایم',
+      light:{bg:'#f5f7f1',surface:'#ffffff',surface2:'#e9efe3',text:'#1e2419',muted:'#6c7a63',border:'#dde6d4',accent:'#6f8f5c',accentInk:'#ffffff'},
+      dark: {bg:'#161a13',surface:'#1f251a',surface2:'#262e20',text:'#eaf0e3',muted:'#a6b79a',border:'#333d2b',accent:'#9bc083',accentInk:'#16210f'} },
+    sand: { label:'شنی',
+      light:{bg:'#f6f4f0',surface:'#ffffff',surface2:'#f0ede6',text:'#201c16',muted:'#726a5c',border:'#e3ddd1',accent:'#9a5b3f',accentInk:'#ffffff'},
+      dark: {bg:'#1b1812',surface:'#242019',surface2:'#2c271e',text:'#efe9df',muted:'#a79e8c',border:'#3a342a',accent:'#d99a76',accentInk:'#201509'} },
+    slate:{ label:'آبی‌خاکستری',
+      light:{bg:'#f3f5f7',surface:'#ffffff',surface2:'#e8edf1',text:'#1a2228',muted:'#687682',border:'#dde4ea',accent:'#5b7d97',accentInk:'#ffffff'},
+      dark: {bg:'#141b20',surface:'#1c252b',surface2:'#232e35',text:'#e7edf1',muted:'#9fb0ba',border:'#2e3a41',accent:'#8fb6cf',accentInk:'#121a1f'} }
+  };
+  var currentPalette = 'pink';
+  try{ currentPalette = localStorage.getItem('rp_palette') || 'pink'; }catch(e){}
+  function applyPalette(name){
+    if(!PALETTES[name]) name = 'pink';
+    currentPalette = name;
+    var isDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    var p = PALETTES[name][isDark?'dark':'light'];
+    var r = document.documentElement.style;
+    r.setProperty('--bg', p.bg); r.setProperty('--surface', p.surface); r.setProperty('--surface-2', p.surface2);
+    r.setProperty('--text', p.text); r.setProperty('--muted', p.muted); r.setProperty('--border', p.border);
+    r.setProperty('--accent', p.accent); r.setProperty('--accent-ink', p.accentInk);
+    var meta = document.querySelector('meta[name="theme-color"]'); if(meta) meta.setAttribute('content', p.accent);
+    try{ localStorage.setItem('rp_palette', name); }catch(e){}
+  }
+  if(window.matchMedia){
+    try{ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(){ applyPalette(currentPalette); }); }catch(e){}
+  }
+
+  var DIFF = [ {key:'easy', label:'آسون', points:5}, {key:'normal', label:'معمولی', points:10}, {key:'hard', label:'سخت', points:20} ];
+  function diffByKey(k){ return DIFF.find(function(d){ return d.key===k; }) || DIFF[1]; }
+  var NOTE_CATS = [ {key:'buy', label:'خرید', icon:'🛍️'}, {key:'call', label:'تماس', icon:'📞'}, {key:'ask', label:'سوال', icon:'❓'}, {key:'other', label:'یادداشت', icon:'📝'} ];
+  function noteCat(k){ return NOTE_CATS.find(function(c){ return c.key===k; }) || NOTE_CATS[3]; }
+
+  // local-only viewer prefs
+  var currentPerson = 'me';
+  try{ currentPerson = localStorage.getItem('rp_person') || 'me'; }catch(e){}
+  var currentTab = 'today';
+
+  // ============================================================================================
+  // DATA ENGINE — everything below replaces the old Claude "db" capability.
+  // Internal storage is a set of id/key-keyed dictionaries, each record carrying a hidden
+  // _ts (last-write timestamp) and _del (tombstone) flag, so two devices merge safely with a
+  // simple last-write-wins rule, no server required. The public variables used by the render
+  // code below (tracks/entries/overrides/rewards/cheers/water/reminders/medLog/notes/cycle)
+  // are plain derived views rebuilt after every change — their *shape* is identical to before.
+  // ============================================================================================
+  var DICT_COLLS = ['tracks','entries','overrides','rewards','cheers','water','reminders','medLog','notes','people'];
+  var store = {}; DICT_COLLS.forEach(function(c){ store[c]={}; });
+  var cycleRaw = null, cycleTs = 0;
+
+  var tracks = {}, entries = [], overrides = {}, rewards = [], cheers = [], water = {}, reminders = [], medLog = {}, notes = [], cycle = null;
+
+  function stripMeta(rec){ var o = Object.assign({}, rec); delete o._ts; delete o._del; return o; }
+
+  function rebuildDerived(){
+    tracks = {}; Object.keys(store.tracks).forEach(function(k){ if(!store.tracks[k]._del) tracks[k]=stripMeta(store.tracks[k]); });
+    entries = Object.keys(store.entries).filter(function(k){ return !store.entries[k]._del; }).map(function(k){ return stripMeta(store.entries[k]); });
+    overrides = {}; Object.keys(store.overrides).forEach(function(k){ if(!store.overrides[k]._del) overrides[k]=store.overrides[k].trackId; });
+    rewards = Object.keys(store.rewards).filter(function(k){ return !store.rewards[k]._del; }).map(function(k){ return stripMeta(store.rewards[k]); })
+      .sort(function(a,b){ return (b.ts||0)-(a.ts||0); });
+    cheers = Object.keys(store.cheers).filter(function(k){ return !store.cheers[k]._del; }).map(function(k){ return stripMeta(store.cheers[k]); });
+    water = {}; Object.keys(store.water).forEach(function(k){ if(!store.water[k]._del) water[k]=stripMeta(store.water[k]); });
+    reminders = Object.keys(store.reminders).filter(function(k){ return !store.reminders[k]._del; }).map(function(k){ return stripMeta(store.reminders[k]); });
+    medLog = {}; Object.keys(store.medLog).forEach(function(k){ if(!store.medLog[k]._del) medLog[k]=stripMeta(store.medLog[k]); });
+    notes = Object.keys(store.notes).filter(function(k){ return !store.notes[k]._del; }).map(function(k){ return stripMeta(store.notes[k]); })
+      .sort(function(a,b){ return (b.ts||0)-(a.ts||0); });
+    peopleOverrides = {}; Object.keys(store.people).forEach(function(k){ if(!store.people[k]._del) peopleOverrides[k]=stripMeta(store.people[k]); });
+    cycle = cycleRaw;
+  }
+
+  function applyOp(op){
+    if(op.coll==='cycle'){
+      if(op.ts >= cycleTs){
+        cycleRaw = (op.kind==='delete') ? null : (op.kind==='patch' && cycleRaw ? Object.assign({},cycleRaw,op.data) : op.data);
+        cycleTs = op.ts;
+      }
+      return;
+    }
+    var bucket = store[op.coll]; if(!bucket) return;
+    var cur = bucket[op.key];
+    if(!cur || op.ts >= cur._ts){
+      if(op.kind==='delete'){ bucket[op.key] = {_del:true, _ts:op.ts}; }
+      else{
+        var base = (op.kind==='patch' && cur && !cur._del) ? cur : {};
+        bucket[op.key] = Object.assign({}, base, op.data, {_ts:op.ts, _del:false});
+      }
+    }
+  }
+
+  function persistLocal(){
+    try{
+      localStorage.setItem('rp_store_v1', JSON.stringify({store:store, cycleRaw:cycleRaw, cycleTs:cycleTs}));
+    }catch(e){ /* storage full or unavailable — data stays in memory for this session */ }
+  }
+  function loadLocal(){
+    try{
+      var raw = localStorage.getItem('rp_store_v1');
+      if(raw){
+        var parsed = JSON.parse(raw);
+        DICT_COLLS.forEach(function(c){ store[c] = (parsed.store && parsed.store[c]) || {}; });
+        cycleRaw = parsed.cycleRaw || null;
+        cycleTs = parsed.cycleTs || 0;
+      }
+    }catch(e){}
+    rebuildDerived();
+  }
+
+  // mutate(): the single entry point every write helper below calls. Applies the change locally
+  // (so the UI updates instantly even with no network) and queues it to be sent to the partner.
+  function mutate(coll, key, kind, data){
+    var op = {opId:uid(), coll:coll, key:key, kind:kind, data:data||null, ts:Date.now()};
+    applyOp(op);
+    rebuildDerived();
+    render();
+    persistLocal();
+    enqueueOutbox(op);
+  }
+
+  function seedLocalDefaults(){
+    if(Object.keys(store.tracks).length>0) return;
+    [defaultTrack('work','me','urgent','کار: تراشکاری، فرز و پرس (۲۸۰۰ قطعه)',
+        ['پیگیری وضعیت پرس ۲۸۰۰ قطعه','مرور واژه‌های آلمانیِ کارگاهی لازم برای این سفارش','بررسی فرمول‌بندی و چالش چرخ‌دنده']),
+     defaultTrack('german','me','self','زبان آلمانی', ['منبع فعلی‌ت رو اینجا ثبت کن (کتاب / اپ / دوره)']),
+     defaultTrack('agent','me','self','مهندسی هوش مصنوعی و ساخت ایجنت', ['یک منبع رو پین کن تا بقیه حواس‌پرتی نشن']),
+     defaultTrack('python','me','self','پایتون و رفع باگ', ['یک تمرین کوچیک رو تا ته‌اش ادامه بده'])
+    ].forEach(function(t){ mutate('tracks', t.id, 'set', t); });
+  }
+  function defaultTrack(id,owner,kind,title,resTitles){
+    return { id:id, owner:owner, kind:kind, title:title, deadline:'', note:'', archived:false,
+      resources: resTitles.map(function(t,i){ return {id:id+'_r'+i, title:t, status: i===0?'current':'queued'}; }) };
+  }
+
+  // ============================================================================================
+  // TELEGRAM SYNC ENGINE
+  // Two bots are used — one per phone — so the Bot-to-Bot Communication Mode can deliver a
+  // private message from one bot straight to the other with no group, server or paid service.
+  // Nothing here is baked into the file: the tokens live only in this device's localStorage.
+  // If this ever stops working, the manual "خروجی/ورودی دستی" export/import in Settings is the
+  // zero-dependency fallback — copy a small text block to the other phone through any app.
+  // ============================================================================================
+  var SYNC_MARK = '⟦SYNC⟧'; // ⟦SYNC⟧ — lets us ignore ordinary chat text if this ever shares a thread
+  var tgOwnToken = null, tgPeerId = null;
+  var tgLastUpdateId = 0;
+  var outbox = [];
+  var snapshotBuffers = {};
+  var syncState = 'unconfigured'; // unconfigured | local-only | ok | error
+
+  function loadSyncConfig(){
+    try{
+      tgOwnToken = localStorage.getItem('rp_tg_own_token') || null;
+      tgPeerId = localStorage.getItem('rp_tg_peer_id') || null;
+      tgLastUpdateId = parseInt(localStorage.getItem('rp_tg_last_update') || '0', 10) || 0;
+      outbox = JSON.parse(localStorage.getItem('rp_outbox') || '[]');
+    }catch(e){ outbox = []; }
+  }
+  function saveSyncConfig(ownToken, peerToken){
+    tgOwnToken = (ownToken||'').trim();
+    var peerId = (peerToken||'').trim().split(':')[0].trim();
+    tgPeerId = peerId;
+    try{
+      localStorage.setItem('rp_tg_own_token', tgOwnToken);
+      localStorage.setItem('rp_tg_peer_id', tgPeerId);
+    }catch(e){}
+  }
+  function clearSyncConfig(){
+    tgOwnToken = null; tgPeerId = null;
+    try{ localStorage.removeItem('rp_tg_own_token'); localStorage.removeItem('rp_tg_peer_id'); }catch(e){}
+  }
+  function syncConfigured(){ return !!(tgOwnToken && tgPeerId); }
+
+  function persistOutbox(){ try{ localStorage.setItem('rp_outbox', JSON.stringify(outbox)); }catch(e){} }
+  function persistLastUpdate(){ try{ localStorage.setItem('rp_tg_last_update', String(tgLastUpdateId)); }catch(e){} }
+
+  function enqueueOutbox(op){
+    outbox.push(op);
+    persistOutbox();
+    flushOutbox();
+  }
+
+  function tgCall(token, method, params){
+    return fetch('https://api.telegram.org/bot'+token+'/'+method, {
+      method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(params||{})
+    }).then(function(r){ return r.json(); });
+  }
+
+  var flushing = false;
+  function flushOutbox(){
+    if(flushing || !syncConfigured() || outbox.length===0) return;
+    flushing = true;
+    (function step(){
+      if(outbox.length===0){ flushing=false; setSyncState('ok'); return; }
+      var op = outbox[0];
+      var text = SYNC_MARK + JSON.stringify(op);
+      tgCall(tgOwnToken, 'sendMessage', {chat_id: tgPeerId, text: text, disable_notification:true})
+        .then(function(res){
+          if(res && res.ok){ outbox.shift(); persistOutbox(); step(); }
+          else { flushing=false; setSyncState('error'); }
+        })
+        .catch(function(){ flushing=false; setSyncState('error'); });
+    })();
+  }
+
+  function sendFullSnapshot(){
+    if(!syncConfigured()) return;
+    var payload = JSON.stringify({store:store, cycleRaw:cycleRaw, cycleTs:cycleTs});
+    var CHUNK = 3000;
+    var parts = []; for(var i=0;i<payload.length;i+=CHUNK) parts.push(payload.slice(i,i+CHUNK));
+    var snapId = uid();
+    parts.forEach(function(part, idx){
+      enqueueOutbox({opId:uid(), coll:'_snapshot', key:snapId, kind:'chunk', data:{i:idx, total:parts.length, part:part}, ts:Date.now()});
+    });
+    showToast('نسخه‌ی کامل در حال ارسال به گوشیِ دیگه‌ست…');
+  }
+  function requestSnapshot(){
+    if(!syncConfigured()) return;
+    enqueueOutbox({opId:uid(), coll:'_control', key:'hello', kind:'set', data:{from:currentPerson}, ts:Date.now()});
+    showToast('درخواست همگام‌سازیِ کامل فرستاده شد — وقتی گوشیِ دیگه هم باز باشه جواب می‌ده.');
+  }
+
+  function handleIncomingOp(op){
+    if(op.coll==='_snapshot'){
+      var buf = snapshotBuffers[op.key] || (snapshotBuffers[op.key] = {total:op.data.total, parts:{}});
+      buf.parts[op.data.i] = op.data.part;
+      if(Object.keys(buf.parts).length >= buf.total){
+        try{
+          var full = []; for(var i=0;i<buf.total;i++) full.push(buf.parts[i]);
+          var parsed = JSON.parse(full.join(''));
+          adoptSnapshot(parsed);
+        }catch(e){}
+        delete snapshotBuffers[op.key];
+      }
+      return;
+    }
+    if(op.coll==='_control' && op.key==='hello'){
+      if(Object.keys(store.tracks).length>0) sendFullSnapshot();
+      return;
+    }
+    applyOp(op);
+    rebuildDerived();
+    persistLocal();
+    render();
+  }
+  function adoptSnapshot(parsed){
+    DICT_COLLS.forEach(function(c){
+      var incoming = (parsed.store && parsed.store[c]) || {};
+      Object.keys(incoming).forEach(function(k){
+        var cur = store[c][k];
+        if(!cur || (incoming[k]._ts||0) >= cur._ts) store[c][k] = incoming[k];
+      });
+    });
+    if((parsed.cycleTs||0) >= cycleTs){ cycleRaw = parsed.cycleRaw; cycleTs = parsed.cycleTs||0; }
+    rebuildDerived(); persistLocal(); render();
+    showToast('نسخه‌ی کامل از گوشیِ دیگه دریافت و همگام شد ✅');
+  }
+
+  var polling = false;
+  function pollOnce(){
+    if(!syncConfigured() || polling) return;
+    polling = true;
+    tgCall(tgOwnToken, 'getUpdates', {offset: tgLastUpdateId+1, timeout:0, allowed_updates:['message']})
+      .then(function(res){
+        polling = false;
+        if(!res || !res.ok){ setSyncState('error'); return; }
+        res.result.forEach(function(upd){
+          if(upd.update_id >= tgLastUpdateId) tgLastUpdateId = upd.update_id + 1 - 1 + 1 > tgLastUpdateId ? upd.update_id : tgLastUpdateId;
+          tgLastUpdateId = Math.max(tgLastUpdateId, upd.update_id);
+          var msg = upd.message;
+          if(msg && msg.text && msg.text.indexOf(SYNC_MARK)===0){
+            try{ handleIncomingOp(JSON.parse(msg.text.slice(SYNC_MARK.length))); }catch(e){}
+          }
+        });
+        persistLastUpdate();
+        setSyncState('ok');
+      })
+      .catch(function(){ polling=false; setSyncState('error'); });
+  }
+
+  function setSyncState(s){
+    syncState = s;
+    renderConnBanner();
+  }
+  function renderConnBanner(){
+    var el = document.getElementById('connBanner');
+    if(!el) return;
+    if(!syncConfigured()){
+      el.style.display='block';
+      el.innerHTML = '<div style="background:var(--surface-2);color:var(--muted);border:1px solid var(--border);border-radius:var(--radius-md);padding:10px 14px;font-size:.84rem;margin-bottom:12px">این گوشی فعلاً به‌صورت محلیِ تنها کار می‌کنه. برای همگام‌سازی با گوشیِ دیگه، از ⚙️ «همگام‌سازی» رو تنظیم کن.</div>';
+      return;
+    }
+    if(syncState==='error' && outbox.length>0){
+      el.style.display='block';
+      el.innerHTML = '<div style="background:var(--warn-bg);color:var(--warn);border:1px solid var(--border);border-radius:var(--radius-md);padding:10px 14px;font-size:.84rem;margin-bottom:12px">الان نمی‌شه با گوشیِ دیگه وصل شد (شاید آفلاینی) — تغییراتت همینجا امن ذخیره شدن و به‌محض وصل‌شدن خودکار می‌رن.</div>';
+      return;
+    }
+    el.style.display='none'; el.innerHTML='';
+  }
+
+  var syncTimer = null, visHandlerSet = false;
+  function startSyncLoops(){
+    if(syncTimer) clearInterval(syncTimer);
+    syncTimer = setInterval(function(){ if(document.visibilityState==='visible'){ pollOnce(); flushOutbox(); } }, 4000);
+    if(!visHandlerSet){
+      document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible'){ pollOnce(); flushOutbox(); } });
+      window.addEventListener('online', function(){ flushOutbox(); pollOnce(); });
+      visHandlerSet = true;
+    }
+    pollOnce(); flushOutbox();
+    if(Object.keys(store.tracks).length===0) requestSnapshot();
+  }
+
+  // ---------- manual export / import (zero-dependency fallback if bot sync misbehaves) ----------
+  function exportText(){
+    return JSON.stringify({store:store, cycleRaw:cycleRaw, cycleTs:cycleTs});
+  }
+  function importText(text){
+    try{
+      var parsed = JSON.parse(text);
+      adoptSnapshot(parsed);
+      return true;
+    }catch(e){ showToast('متنی که وارد کردی قابل‌خوندن نبود'); return false; }
+  }
+
+  // ============================================================================================
+  // write helpers — same names/signatures as before; now go through mutate() instead of a
+  // remote database call, so they work instantly with no network at all.
+  // ============================================================================================
+  function writeTrack(t){
+    if(!t || !t.id || !String(t.title||'').trim()){ showToast('عنوان مسیر نمی‌تونه خالی باشه'); return; }
+    t.title = String(t.title).trim().slice(0,120);
+    mutate('tracks', t.id, 'set', t);
+  }
+  function patchTrack(id, partial){ if(!tracks[id]) return; mutate('tracks', id, 'patch', partial); }
+  function addEntry(e){ e.id = uid(); e.ts = Date.now(); mutate('entries', e.id, 'set', e); }
+  function removeEntry(id){ mutate('entries', id, 'delete'); }
+  function setOverride(personId, dateS, trackId){ mutate('overrides', personId+'|'+dateS, 'set', {trackId:trackId, personId:personId, date:dateS}); }
+  function addReward(period, personId, note){
+    var r = {id:uid(), date:today(), period:period, personId:personId, note:String(note||'').trim().slice(0,200), ts:Date.now()};
+    mutate('rewards', r.id, 'set', r);
+  }
+  function sendCheer(toPersonId, message){
+    var text = String(message||'').trim().slice(0,300);
+    if(!text) return;
+    var c = {id:uid(), toPersonId:toPersonId, fromPersonId:currentPerson, message:text, ts:Date.now()};
+    mutate('cheers', c.id, 'set', c);
+  }
+  function dismissCheer(id){ mutate('cheers', id, 'delete'); }
+  function waterKey(personId,dateS){ return personId+'_'+dateS; }
+  function waterCountFor(personId,dateS){ var w=water[waterKey(personId,dateS)]; return w?w.count:0; }
+  function setWater(personId, dateS, count){
+    count = Math.max(0, Math.min(40, count|0));
+    mutate('water', waterKey(personId,dateS), 'set', {personId:personId, date:dateS, count:count});
+  }
+  function addReminder(personId, label, time){
+    label = String(label||'').trim().slice(0,80);
+    if(!label || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time||'')){ showToast('اسم و ساعتِ یادآور رو درست وارد کن'); return; }
+    var r = {id:uid(), personId:personId, label:label, time:time, active:true};
+    mutate('reminders', r.id, 'set', r);
+  }
+  function removeReminder(id){ mutate('reminders', id, 'delete'); }
+  function medKey(reminderId,dateS){ return reminderId+'_'+dateS; }
+  function medTakenToday(reminderId){ return !!medLog[medKey(reminderId, today())]; }
+  function markMedTaken(reminderId, personId){
+    var v = {reminderId:reminderId, personId:personId, date:today(), takenAt:Date.now()};
+    mutate('medLog', medKey(reminderId, today()), 'set', v);
+  }
+  function unmarkMedTaken(reminderId){ mutate('medLog', medKey(reminderId, today()), 'delete'); }
+  function saveCycle(c){
+    var len = parseInt(c.cycleLength,10), pms = parseInt(c.pmsWindowDays,10);
+    if(c.enabled && (!c.lastStart || c.lastStart > today())){ showToast('تاریخ شروع نباید خالی یا در آینده باشه'); return; }
+    if(c.enabled && (len<18 || len>45)){ showToast('طول چرخه باید بین ۱۸ تا ۴۵ روز باشه'); return; }
+    if(c.enabled && (pms<2 || pms>14)){ showToast('بازه PMS باید بین ۲ تا ۱۴ روز باشه'); return; }
+    mutate('cycle', null, 'set', c);
+  }
+  function cycleStatus(){
+    if(!cycle || !cycle.enabled || !cycle.lastStart) return null;
+    var len = cycle.cycleLength || 28;
+    var pmsWin = cycle.pmsWindowDays || 7;
+    var t = today();
+    var start = cycle.lastStart;
+    var diff = daysBetween(start, t);
+    if(diff < 0) return null;
+    var cycleDay = (diff % len) + 1;
+    var daysUntilNext = len - cycleDay + 1;
+    return { cycleDay: cycleDay, cycleLength: len, daysUntilNext: daysUntilNext,
+      inPmsWindow: daysUntilNext <= pmsWin, ownerPersonId: cycle.ownerPersonId };
+  }
+  function savePerson(id, nickname, avatar){
+    nickname = String(nickname||'').trim().slice(0,24);
+    avatar = String(avatar||'').trim().slice(0,8);
+    mutate('people', id, 'set', {id:id, nickname:nickname, avatar:avatar});
+  }
+  function addNote(category, forPersonId, text){
+    text = String(text||'').trim().slice(0,220);
+    if(!text){ showToast('متن یادداشت نمی‌تونه خالی باشه'); return; }
+    var n = {id:uid(), authorPersonId:currentPerson, forPersonId:forPersonId, category:category, text:text, done:false, ts:Date.now(), doneTs:null};
+    mutate('notes', n.id, 'set', n);
+  }
+  function toggleNoteDone(id, done){ mutate('notes', id, 'patch', {done:done, doneTs: done?Date.now():null}); }
+  function removeNote(id){ mutate('notes', id, 'delete'); }
+
+  // ============================================================================================
+  // derived logic (unchanged from before)
+  // ============================================================================================
+  function tracksFor(personId, kind){
+    return Object.values(tracks).filter(function(t){
+      return !t.archived && (t.owner===personId || t.owner==='shared') && (!kind || t.kind===kind);
+    }).sort(function(a,b){ return (a.id<b.id)?-1:1; });
+  }
+  function archivedTracksFor(personId){
+    return Object.values(tracks).filter(function(t){
+      return t.archived && (t.owner===personId || t.owner==='shared');
+    });
+  }
+  function nextResource(track){
+    var list = track.resources||[];
+    var cur = list.find(function(r){ return r.status==='current'; });
+    if(cur) return cur;
+    return list.find(function(r){ return r.status==='queued'; }) || null;
+  }
+  function pickSelfTrackId(personId, dateS){
+    var key = personId+'|'+dateS;
+    if(overrides[key] && tracks[overrides[key]]) return overrides[key];
+    var self = tracksFor(personId,'self');
+    if(self.length===0) return null;
+    var idx = dayIndexFromEpoch(dateS) % self.length;
+    return self[idx].id;
+  }
+  function entryOn(personId, trackId, dateS){
+    return entries.find(function(e){ return e.personId===personId && e.trackId===trackId && e.date===dateS; }) || null;
+  }
+  function doneOn(personId, trackId, dateS){ var e = entryOn(personId,trackId,dateS); return !!(e && e.type!=='off'); }
+  function isOff(personId, trackId, dateS){ var e = entryOn(personId,trackId,dateS); return !!(e && e.type==='off'); }
+  function streakFor(personId, trackId){
+    var n=0, d=today();
+    if(!doneOn(personId,trackId,d) && !isOff(personId,trackId,d)) d = addDays(d,-1);
+    while(true){
+      if(doneOn(personId,trackId,d)){ n++; d=addDays(d,-1); continue; }
+      if(isOff(personId,trackId,d)){ d=addDays(d,-1); continue; }
+      break;
+    }
+    return n;
+  }
+  function pointsSince(personId, sinceDateS){
+    return entries.filter(function(e){ return e.personId===personId && e.date>=sinceDateS && e.type!=='off'; })
+      .reduce(function(s,e){ return s+(typeof e.points==='number'?e.points:0); }, 0);
+  }
+
+  // ============================================================================================
+  // tabs / person switch / header
+  // ============================================================================================
+  function buildPersonSwitch(){
+    var el = document.getElementById('personSwitch');
+    el.innerHTML = allPeople().map(function(p){
+      return '<button type="button" data-person="'+p.id+'" class="'+(p.id===currentPerson?'active':'')+'" role="tab" aria-selected="'+(p.id===currentPerson)+'"><span class="p-avatar">'+esc(p.avatar)+'</span><span class="p-name">'+esc(p.name)+'</span></button>';
+    }).join('');
+    el.querySelectorAll('button').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        currentPerson = btn.getAttribute('data-person');
+        try{ localStorage.setItem('rp_person', currentPerson); }catch(e){}
+        buildPersonSwitch(); render();
+      });
+    });
+    refreshPersonBadges();
+  }
+  function buildTabs(){
+    var bar = document.getElementById('tabBar');
+    bar.querySelectorAll('.tab-btn').forEach(function(btn){
+      btn.classList.toggle('active', btn.getAttribute('data-tab')===currentTab);
+      btn.addEventListener('click', function(){
+        currentTab = btn.getAttribute('data-tab');
+        bar.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.toggle('active', b===btn); });
+        ['today','notes','tracks','week','score','care'].forEach(function(t){
+          document.getElementById('view-'+t).style.display = (t===currentTab)?'block':'none';
+        });
+        render();
+      });
+    });
+  }
+  function wireHeaderActions(){
+    document.getElementById('btnCheer').addEventListener('click', function(){
+      openSimpleDialog({
+        title: 'یه دل‌گرمی برای '+personInfo(otherPerson(currentPerson)).name,
+        fieldLabel: 'پیامت (کوتاه)',
+        placeholder: 'آفرین، دارم می‌بینم زحمت می‌کشی 👏',
+        submitLabel: 'بفرست',
+        onSubmit: function(text){ if(text.trim()) sendCheer(otherPerson(currentPerson), text.trim()); }
+      });
+    });
+    var btnSettings = document.getElementById('btnSettings');
+    var pop = document.getElementById('settingsPop');
+    btnSettings.addEventListener('click', function(ev){
+      ev.stopPropagation();
+      if(pop.style.display==='block'){ pop.style.display='none'; return; }
+      renderSettingsPop();
+      pop.style.display='block';
+    });
+    document.addEventListener('click', function(ev){
+      if(pop.style.display==='block' && !pop.contains(ev.target) && ev.target!==btnSettings){ pop.style.display='none'; }
+    });
+  }
+  function renderSettingsPop(){
+    var pop = document.getElementById('settingsPop');
+    var me = personInfo(currentPerson);
+    pop.innerHTML =
+      '<div style="font-weight:700;margin-bottom:8px">نیک‌نیم و آواتارِ «'+esc(me.name)+'»</div>'+
+      '<input id="popNick" type="text" value="'+esc(me.name)+'" maxlength="24" class="field-input" style="margin-bottom:6px">'+
+      '<div class="emoji-row">'+ EMOJI_CHOICES.map(function(em){
+        return '<button type="button" class="emoji-pick'+(em===me.avatar?' active':'')+'" data-emoji="'+esc(em)+'">'+esc(em)+'</button>';
+      }).join('') +'</div>'+
+      '<button type="button" id="popSaveNick" class="btn-primary" style="width:100%;margin-bottom:14px">ذخیره</button>'+
+      '<div style="font-weight:700;margin-bottom:6px">تمِ رنگی</div>'+
+      '<div class="swatch-row" style="margin-bottom:14px">'+ Object.keys(PALETTES).map(function(k){
+        var isDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var c = PALETTES[k][isDark?'dark':'light'].accent;
+        return '<button type="button" class="swatch'+(k===currentPalette?' active':'')+'" data-palette="'+k+'" title="'+esc(PALETTES[k].label)+'" style="background:'+c+'"></button>';
+      }).join('') +'</div>'+
+      '<hr style="border:none;border-top:1px solid var(--border);margin:4px 0 12px">'+
+      '<div style="font-weight:700;margin-bottom:4px">🔄 همگام‌سازی (تلگرام)</div>'+
+      '<div style="font-size:.78rem;color:var(--muted);margin-bottom:8px">'+
+        (syncConfigured() ? 'الان به گوشیِ دیگه وصله.' : 'هنوز تنظیم نشده — این گوشی فقط محلی کار می‌کنه.') +'</div>'+
+      '<button type="button" id="popSyncSetup" class="btn-ghost" style="width:100%;margin-bottom:6px">'+(syncConfigured()?'تغییر تنظیمات همگام‌سازی':'تنظیم همگام‌سازی')+'</button>'+
+      (syncConfigured() ? '<button type="button" id="popSyncRequest" class="btn-ghost" style="width:100%;margin-bottom:6px">📥 درخواست نسخه کامل از طرف مقابل</button>' : '')+
+      '<button type="button" id="popManualIO" class="btn-ghost" style="width:100%">📤📥 خروجی/ورودی دستی (پشتیبان)</button>';
+
+    var chosenEmoji = me.avatar;
+    pop.querySelectorAll('.emoji-pick').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        chosenEmoji = btn.getAttribute('data-emoji');
+        pop.querySelectorAll('.emoji-pick').forEach(function(b){ b.classList.toggle('active', b===btn); });
+      });
+    });
+    pop.querySelector('#popSaveNick').addEventListener('click', function(){
+      savePerson(currentPerson, pop.querySelector('#popNick').value, chosenEmoji);
+      document.getElementById('settingsPop').style.display='none';
+    });
+    pop.querySelectorAll('.swatch').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        applyPalette(btn.getAttribute('data-palette'));
+        pop.querySelectorAll('.swatch').forEach(function(b){ b.classList.toggle('active', b===btn); });
+      });
+    });
+    pop.querySelector('#popSyncSetup').addEventListener('click', function(){
+      document.getElementById('settingsPop').style.display='none';
+      showSyncSetupDialog();
+    });
+    var btnReq = pop.querySelector('#popSyncRequest');
+    if(btnReq) btnReq.addEventListener('click', function(){ requestSnapshot(); document.getElementById('settingsPop').style.display='none'; });
+    pop.querySelector('#popManualIO').addEventListener('click', function(){
+      document.getElementById('settingsPop').style.display='none';
+      showManualIODialog();
+    });
+  }
+
+  function showSyncSetupDialog(){
+    var tplShell = document.getElementById('tpl-dialog-shell').content.cloneNode(true);
+    var backdrop = tplShell.querySelector('.dlg-backdrop');
+    var box = tplShell.querySelector('.dlg-box');
+    box.innerHTML =
+      '<h3 style="margin:0 0 10px;font-family:var(--font-display)">تنظیم همگام‌سازی با تلگرام</h3>'+
+      '<div style="font-size:.82rem;color:var(--muted);line-height:1.8;margin-bottom:12px">'+
+        '۱. دو تا ربات جدا بساز (یکی برای هر گوشی) — داخل تلگرام به <b>BotFather@</b> پیام بده و <code>/newbot</code> بزن.<br>'+
+        '۲. برای هر دو ربات، از BotFather بخش «Bot Settings → Bot to Bot» رو باز کن و حالتش رو روشن کن.<br>'+
+        '۳. اینجا توکنِ ربات همین گوشی رو وارد کن، و توکنِ ربات گوشیِ دیگه رو هم (فقط برای پیدا کردن شناسه‌ش استفاده می‌شه، هیچ‌وقت خودش جایی فرستاده نمی‌شه).'+
+      '</div>'+
+      '<label class="field-label">توکن ربات همین گوشی</label>'+
+      '<input id="dlgOwnToken" type="text" class="field-input" placeholder="123456789:AAExxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" value="'+esc(tgOwnToken||'')+'">'+
+      '<label class="field-label">توکن ربات گوشیِ دیگه</label>'+
+      '<input id="dlgPeerToken" type="text" class="field-input" placeholder="987654321:BBExxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" value="'+(tgPeerId?esc(tgPeerId)+':...':'')+'">'+
+      '<div id="dlgSyncMsg" style="font-size:.8rem;margin:8px 0;min-height:1.2em"></div>'+
+      '<div style="display:flex;gap:8px;justify-content:space-between;margin-top:10px;flex-wrap:wrap">'+
+        '<button type="button" id="dlgClear" class="btn-ghost" style="color:var(--urgent)">پاک کردن تنظیمات</button>'+
+        '<div style="display:flex;gap:8px">'+
+          '<button type="button" id="dlgCancel" class="btn-ghost">بعداً</button>'+
+          '<button type="button" id="dlgTest" class="btn-ghost">تست اتصال</button>'+
+          '<button type="button" id="dlgSave" class="btn-primary">ذخیره</button>'+
+        '</div>'+
+      '</div>';
+    document.body.appendChild(backdrop);
+    backdrop.addEventListener('click', function(ev){ if(ev.target===backdrop) backdrop.remove(); });
+    box.querySelector('#dlgCancel').addEventListener('click', function(){ backdrop.remove(); });
+    box.querySelector('#dlgClear').addEventListener('click', function(){ clearSyncConfig(); setSyncState('unconfigured'); backdrop.remove(); showToast('تنظیمات همگام‌سازی پاک شد'); });
+    box.querySelector('#dlgTest').addEventListener('click', function(){
+      var tok = box.querySelector('#dlgOwnToken').value.trim();
+      var msgEl = box.querySelector('#dlgSyncMsg');
+      if(!tok){ msgEl.textContent='اول توکن ربات همین گوشی رو بنویس.'; msgEl.style.color='var(--urgent)'; return; }
+      msgEl.textContent='در حال تست…'; msgEl.style.color='var(--muted)';
+      tgCall(tok, 'getMe', {}).then(function(res){
+        if(res && res.ok){ msgEl.textContent='✅ وصل شد: '+(res.result.username?('@'+res.result.username):res.result.first_name); msgEl.style.color='var(--good)'; }
+        else{ msgEl.textContent='❌ این توکن کار نکرد.'; msgEl.style.color='var(--urgent)'; }
+      }).catch(function(){ msgEl.textContent='❌ الان نمی‌شه به تلگرام وصل شد (آفلاینی؟).'; msgEl.style.color='var(--urgent)'; });
+    });
+    box.querySelector('#dlgSave').addEventListener('click', function(){
+      var own = box.querySelector('#dlgOwnToken').value.trim();
+      var peer = box.querySelector('#dlgPeerToken').value.trim();
+      if(!own || !peer || own.indexOf(':')<0 || peer.indexOf(':')<0){
+        var msgEl = box.querySelector('#dlgSyncMsg');
+        msgEl.textContent='هر دو توکن باید کامل وارد بشن (شکل عددها:حروف).'; msgEl.style.color='var(--urgent)'; return;
+      }
+      saveSyncConfig(own, peer);
+      backdrop.remove();
+      showToast('همگام‌سازی تنظیم شد — در حال اتصال…');
+      startSyncLoops();
+      renderConnBanner();
+    });
+  }
+
+  function showManualIODialog(){
+    var tplShell = document.getElementById('tpl-dialog-shell').content.cloneNode(true);
+    var backdrop = tplShell.querySelector('.dlg-backdrop');
+    var box = tplShell.querySelector('.dlg-box');
+    box.innerHTML =
+      '<h3 style="margin:0 0 10px;font-family:var(--font-display)">خروجی / ورودی دستی</h3>'+
+      '<div style="font-size:.82rem;color:var(--muted);margin-bottom:10px">اگه همگام‌سازی خودکار تلگرام در دسترس نبود، می‌تونی این متن رو کپی کنی و از هر اپی (تلگرام، واتس‌اپ…) برای گوشیِ دیگه بفرستی؛ اونجا هم همین متن رو پیست کنه.</div>'+
+      '<label class="field-label">متنِ خروجیِ همین گوشی (کپی کن)</label>'+
+      '<textarea id="ioOut" rows="4" class="field-input" readonly style="resize:vertical"></textarea>'+
+      '<button type="button" id="ioCopy" class="btn-ghost" style="margin-top:6px">📋 کپی</button>'+
+      '<label class="field-label">متنی که از گوشیِ دیگه گرفتی رو اینجا پیست کن</label>'+
+      '<textarea id="ioIn" rows="4" class="field-input" placeholder="اینجا پیست کن…" style="resize:vertical"></textarea>'+
+      '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">'+
+        '<button type="button" id="dlgCancel" class="btn-ghost">بستن</button>'+
+        '<button type="button" id="ioImport" class="btn-primary">این رو وارد کن</button>'+
+      '</div>';
+    document.body.appendChild(backdrop);
+    box.querySelector('#ioOut').value = exportText();
+    backdrop.addEventListener('click', function(ev){ if(ev.target===backdrop) backdrop.remove(); });
+    box.querySelector('#dlgCancel').addEventListener('click', function(){ backdrop.remove(); });
+    box.querySelector('#ioCopy').addEventListener('click', function(){
+      var ta = box.querySelector('#ioOut'); ta.select();
+      try{ navigator.clipboard.writeText(ta.value); showToast('کپی شد'); }catch(e){ document.execCommand('copy'); showToast('کپی شد'); }
+    });
+    box.querySelector('#ioImport').addEventListener('click', function(){
+      var text = box.querySelector('#ioIn').value.trim();
+      if(!text) return;
+      if(importText(text)) backdrop.remove();
+    });
+  }
+
+  // ---------- small reusable dialog ----------
+  function openSimpleDialog(opts){
+    var tplShell = document.getElementById('tpl-dialog-shell').content.cloneNode(true);
+    var backdrop = tplShell.querySelector('.dlg-backdrop');
+    var box = tplShell.querySelector('.dlg-box');
+    box.innerHTML =
+      '<h3 style="margin:0 0 12px;font-family:var(--font-display)">'+esc(opts.title)+'</h3>'+
+      (opts.fieldLabel ? '<label style="display:block;font-size:.82rem;color:var(--muted);margin-bottom:4px">'+esc(opts.fieldLabel)+'</label>' : '')+
+      '<textarea id="dlgText" rows="3" placeholder="'+esc(opts.placeholder||'')+'" style="width:100%;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:8px;padding:8px 10px;font-family:inherit;margin-bottom:14px;resize:vertical"></textarea>'+
+      '<div style="display:flex;gap:8px;justify-content:flex-end">'+
+        '<button type="button" id="dlgCancel" style="border:1px solid var(--border);background:transparent;color:var(--text);border-radius:8px;padding:8px 14px;font-family:inherit;cursor:pointer">انصراف</button>'+
+        '<button type="button" id="dlgSubmit" style="border:none;background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:8px 16px;font-family:inherit;font-weight:600;cursor:pointer">'+esc(opts.submitLabel||'ثبت')+'</button>'+
+      '</div>';
+    document.body.appendChild(backdrop);
+    backdrop.addEventListener('click', function(ev){ if(ev.target===backdrop) backdrop.remove(); });
+    box.querySelector('#dlgCancel').addEventListener('click', function(){ backdrop.remove(); });
+    box.querySelector('#dlgSubmit').addEventListener('click', function(){
+      var val = box.querySelector('#dlgText').value;
+      opts.onSubmit(val);
+      backdrop.remove();
+    });
+    box.querySelector('#dlgText').focus();
+  }
+
+  // ============================================================================================
+  // render dispatch
+  // ============================================================================================
+  function render(){
+    refreshPersonBadges();
+    renderCheerBanner();
+    if(currentTab==='today') renderToday();
+    else if(currentTab==='notes') renderNotes();
+    else if(currentTab==='tracks') renderTracks();
+    else if(currentTab==='week') renderWeek();
+    else if(currentTab==='score') renderScore();
+    else renderCare();
+  }
+  function refreshPersonBadges(){
+    var sinceMonth = addDays(today(),-29);
+    document.querySelectorAll('#personSwitch button').forEach(function(btn){
+      var pid = btn.getAttribute('data-person');
+      var score = pointsSince(pid, sinceMonth);
+      var scoreEl = btn.querySelector('.p-score');
+      if(!scoreEl){ scoreEl = document.createElement('span'); scoreEl.className='p-score'; scoreEl.style.cssText='opacity:.75;font-size:.75em'; btn.appendChild(scoreEl); }
+      scoreEl.textContent = score;
+    });
+  }
+  function renderCheerBanner(){
+    var root = document.getElementById('cheerBanner');
+    var mine = cheers.filter(function(c){ return c.toPersonId===currentPerson; });
+    if(mine.length===0){ root.innerHTML=''; return; }
+    root.innerHTML = mine.map(function(c){
+      var from = personInfo(c.fromPersonId);
+      return '<div style="background:var(--good-bg);color:var(--good);border:1px solid var(--border);border-radius:var(--radius-md);padding:10px 14px;font-size:.85rem;margin-bottom:10px;display:flex;justify-content:space-between;gap:10px;align-items:center">'+
+        '<span>🫶 '+esc(from.avatar)+' '+esc(from.name)+': «'+esc(c.message)+'»</span>'+
+        '<button type="button" class="btn-dismiss-cheer" data-id="'+c.id+'" style="border:none;background:transparent;color:var(--good);font-weight:600;cursor:pointer;font-size:.8rem;white-space:nowrap">تشکر 🙏</button>'+
+      '</div>';
+    }).join('');
+    root.querySelectorAll('.btn-dismiss-cheer').forEach(function(btn){
+      btn.addEventListener('click', function(){ dismissCheer(btn.getAttribute('data-id')); });
+    });
+  }
+
+  function focusCardHtml(track, resource, streak, isUrgent){
+    var box = isUrgent ? 'border-color:var(--urgent);background:var(--urgent-bg)' : 'border-color:var(--border);background:var(--surface)';
+    var tag = isUrgent ? '<span style="background:var(--urgent);color:#fff;font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:999px">فوری · کاری</span>' : '<span style="background:var(--surface-2);color:var(--muted);font-size:.72rem;font-weight:600;padding:2px 9px;border-radius:999px">مسیر خودخواسته امروز</span>';
+    var deadlineLine = (isUrgent && track.deadline) ? '<div style="font-size:.8rem;color:var(--urgent);margin-top:4px">ددلاین: '+esc(track.deadline)+'</div>' : '';
+    var todayEntry = entryOn(currentPerson, track.id, today());
+    var isDoneToday = !!(todayEntry && todayEntry.type!=='off');
+    var isOffToday = !!(todayEntry && todayEntry.type==='off');
+
+    var body = '';
+    if(!resource && !isDoneToday){
+      body = '<div style="color:var(--muted);font-size:.9rem;margin:8px 0">این مسیر منبعی نداره. از تب «مسیرها» یکی اضافه کن.</div>';
+    } else if(isDoneToday){
+      var d = diffByKey(todayEntry.difficulty);
+      body = '<div style="margin:8px 0;font-size:.92rem">✓ امروز ثبت شد — سختیِ «'+esc(d.label)+'» (+'+ (todayEntry.points!=null?todayEntry.points:d.points) +' امتیاز)'+
+        ' <button type="button" class="btn-undo" data-entry="'+todayEntry.id+'" style="margin-right:8px;border:none;background:transparent;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:.82rem;font-family:inherit">لغو این ثبت</button></div>';
+    } else if(isOffToday){
+      body = '<div style="margin:8px 0;color:var(--muted);font-size:.9rem">🌿 امروز این مسیر رو مرخصی گرفتی — رکوردت نمی‌شکنه.'+
+        ' <button type="button" class="btn-undo" data-entry="'+todayEntry.id+'" style="margin-right:8px;border:none;background:transparent;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:.82rem;font-family:inherit">لغو مرخصی</button></div>';
+    } else {
+      body = '<div style="font-family:var(--font-display);font-weight:700;font-size:1.05rem;margin:8px 0 6px">'+esc(resource.title)+'</div>'+
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">'+
+          DIFF.map(function(d){
+            return '<button type="button" class="btn-done" data-track="'+track.id+'" data-res="'+resource.id+'" data-diff="'+d.key+'" style="background:var(--accent);color:var(--accent-ink);border:none;border-radius:var(--radius-sm);padding:8px 13px;font-family:inherit;font-weight:600;font-size:.85rem;cursor:pointer">'+esc(d.label)+' (+'+d.points+')</button>';
+          }).join('')+
+        '</div>'+
+        '<div style="display:flex;gap:8px;flex-wrap:wrap">'+
+          '<button type="button" class="btn-off" data-track="'+track.id+'" style="background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:var(--radius-sm);padding:7px 13px;font-family:inherit;font-size:.82rem;cursor:pointer">🌿 امروز مرخصی</button>'+
+          (!isUrgent ? '<button type="button" class="btn-swap" data-track="'+track.id+'" style="background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:var(--radius-sm);padding:7px 13px;font-family:inherit;font-size:.82rem;cursor:pointer">یکی دیگه نشون بده</button>' : '')+
+        '</div>';
+    }
+
+    return (
+      '<div style="border:1px solid var(--border);'+box+';border-radius:var(--radius-lg);padding:16px;margin-bottom:14px">'+
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">'+
+          '<div style="display:flex;align-items:center;gap:8px">'+tag+'<strong style="font-size:.95rem">'+esc(track.title)+'</strong></div>'+
+          (streak>0 ? '<span style="font-size:.8rem;color:var(--good)">🔥 '+streak+' روز پشت‌سرهم</span>' : '')+
+        '</div>'+
+        deadlineLine+ body +
+      '</div>'
+    );
+  }
+
+  function renderToday(){
+    var root = document.getElementById('view-today');
+    var urgent = tracksFor(currentPerson,'urgent');
+    var selfId = pickSelfTrackId(currentPerson, today());
+    var selfTrack = selfId ? tracks[selfId] : null;
+
+    var html = '<div style="margin-bottom:6px;color:var(--muted);font-size:.85rem">'+todayWeekdayFa()+' — فقط همینا رو امروز ببین، بقیه رو فراموش کن</div>';
+    html += pmsBannerHtml();
+    html += waterMiniHtml();
+
+    var openNotes = notes.filter(function(n){ return !n.done && (n.forPersonId===currentPerson || n.forPersonId==='shared'); });
+    if(openNotes.length){
+      html += '<div style="display:flex;align-items:center;gap:8px;border:1px dashed var(--border);background:var(--surface-2);border-radius:var(--radius-md);padding:9px 14px;margin-bottom:14px;font-size:.84rem;color:var(--muted)">'+
+        '📝 '+openNotes.length+' یادداشتِ کوچیک منتظرته — '+
+        '<button type="button" id="goNotes" style="border:none;background:transparent;color:var(--accent);font-weight:600;cursor:pointer;text-decoration:underline">دیدنش</button></div>';
+    }
+
+    if(urgent.length===0 && !selfTrack){
+      html += '<div style="padding:24px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:var(--radius-lg)">هنوز مسیری ثبت نشده. از تب «مسیرها» شروع کن.</div>';
+    }
+
+    urgent.forEach(function(t){
+      html += focusCardHtml(t, nextResource(t), streakFor(currentPerson,t.id), true);
+    });
+    if(selfTrack){
+      html += focusCardHtml(selfTrack, nextResource(selfTrack), streakFor(currentPerson,selfTrack.id), false);
+      var others = tracksFor(currentPerson,'self').filter(function(t){ return t.id!==selfTrack.id; });
+      if(others.length){
+        html += '<div style="font-size:.78rem;color:var(--muted);margin:-4px 0 14px">مسیرهای دیگه‌ت («'+others.map(function(t){return esc(t.title);}).join('، ')+'») امروز کنار گذاشته شدن تا تمرکز از دست نره — نوبتشون می‌رسه.</div>';
+      }
+    }
+    root.innerHTML = html;
+
+    var goNotes = root.querySelector('#goNotes');
+    if(goNotes) goNotes.addEventListener('click', function(){
+      currentTab='notes';
+      document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-tab')==='notes'); });
+      ['today','notes','tracks','week','score','care'].forEach(function(t){ document.getElementById('view-'+t).style.display=(t==='notes')?'block':'none'; });
+      render();
+    });
+    root.querySelectorAll('.btn-water-inc').forEach(function(btn){ btn.addEventListener('click', function(){ setWater(currentPerson, today(), waterCountFor(currentPerson,today())+1); }); });
+    root.querySelectorAll('.btn-water-dec').forEach(function(btn){ btn.addEventListener('click', function(){ setWater(currentPerson, today(), waterCountFor(currentPerson,today())-1); }); });
+    root.querySelectorAll('.btn-done').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var tid = btn.getAttribute('data-track'), rid = btn.getAttribute('data-res'), diffKey = btn.getAttribute('data-diff');
+        var t = tracks[tid]; if(!t) return;
+        if(doneOn(currentPerson,tid,today()) || isOff(currentPerson,tid,today())) return;
+        var prevResources = JSON.parse(JSON.stringify(t.resources||[]));
+        var resList = prevResources.map(function(r){ return r.id===rid ? Object.assign({},r,{status:'done'}) : r; });
+        var advanced = false;
+        for(var i=0;i<resList.length;i++){
+          if(!advanced && resList[i].status==='queued'){ resList[i]=Object.assign({},resList[i],{status:'current'}); advanced=true; }
+        }
+        var d = diffByKey(diffKey);
+        patchTrack(tid, {resources: resList});
+        addEntry({date:today(), personId:currentPerson, trackId:tid, resourceId:rid, type:'done',
+          difficulty:diffKey, points:d.points, prevResources: prevResources});
+      });
+    });
+    root.querySelectorAll('.btn-off').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var tid = btn.getAttribute('data-track');
+        if(doneOn(currentPerson,tid,today()) || isOff(currentPerson,tid,today())) return;
+        addEntry({date:today(), personId:currentPerson, trackId:tid, resourceId:null, type:'off', points:0});
+      });
+    });
+    root.querySelectorAll('.btn-undo').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var eid = btn.getAttribute('data-entry');
+        var e = entries.find(function(x){ return x.id===eid; });
+        if(!e) return;
+        if(e.prevResources) patchTrack(e.trackId, {resources: e.prevResources});
+        removeEntry(eid);
+      });
+    });
+    root.querySelectorAll('.btn-swap').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var tid = btn.getAttribute('data-track');
+        var self = tracksFor(currentPerson,'self');
+        if(self.length<2) return;
+        var idx = self.findIndex(function(t){ return t.id===tid; });
+        var next = self[(idx+1)%self.length];
+        setOverride(currentPerson, today(), next.id);
+      });
+    });
+  }
+
+  function renderNotes(){
+    var root = document.getElementById('view-notes');
+    var open = notes.filter(function(n){ return !n.done; });
+    var done = notes.filter(function(n){ return n.done; });
+
+    var html =
+      '<div style="font-size:.85rem;color:var(--muted);margin-bottom:10px">چیزهای کوچیک که نباید یادت بره — یه خرید، زنگ زدن به یکی، یه سوال که باید بپرسی…</div>'+
+      '<form id="formAddNote" style="border:1px solid var(--border);background:var(--surface);border-radius:var(--radius-lg);padding:14px;margin-bottom:16px">'+
+        '<div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap">'+
+          NOTE_CATS.map(function(c,i){
+            return '<button type="button" class="cat-pick" data-cat="'+c.key+'" style="border:1px solid var(--border);background:'+(i===3?'var(--accent)':'var(--surface-2)')+';color:'+(i===3?'var(--accent-ink)':'var(--text)')+';border-radius:999px;padding:6px 12px;font-size:.82rem;cursor:pointer">'+c.icon+' '+c.label+'</button>';
+          }).join('')+
+        '</div>'+
+        '<input type="text" id="noteText" placeholder="مثلاً: نون بگیر / به بابا زنگ بزن / از دکتر بپرس…" required maxlength="220" style="width:100%;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:8px;padding:9px 12px;margin-bottom:10px">'+
+        '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'+
+          '<select id="noteFor" style="border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:8px;padding:7px 10px">'+
+            '<option value="shared">مشترک</option>'+
+            allPeople().map(function(p){ return '<option value="'+p.id+'">فقط '+esc(p.name)+'</option>'; }).join('')+
+          '</select>'+
+          '<button type="submit" style="margin-right:auto;border:none;background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:8px 18px;font-weight:600;cursor:pointer">افزودن</button>'+
+        '</div>'+
+      '</form>';
+
+    if(open.length===0 && done.length===0){
+      html += '<div style="padding:24px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:var(--radius-lg)">هنوز یادداشتی نیست.</div>';
+    }
+
+    function noteRow(n){
+      var c = noteCat(n.category);
+      var forLabel = n.forPersonId==='shared' ? 'مشترک' : personInfo(n.forPersonId).name;
+      return '<div style="display:flex;align-items:flex-start;gap:10px;border:1px solid var(--border);background:var(--surface);border-radius:var(--radius-md);padding:10px 14px;margin-bottom:8px'+(n.done?';opacity:.6':'')+'">'+
+        '<button type="button" class="btn-note-toggle" data-id="'+n.id+'" data-done="'+(!n.done)+'" style="border:1px solid var(--border);background:'+(n.done?'var(--good)':'transparent')+';color:'+(n.done?'#fff':'var(--muted)')+';border-radius:50%;width:26px;height:26px;flex-shrink:0;cursor:pointer;font-size:.8rem">'+(n.done?'✓':'')+'</button>'+
+        '<div style="flex:1">'+
+          '<div style="font-size:.92rem'+(n.done?';text-decoration:line-through':'')+'">'+c.icon+' '+esc(n.text)+'</div>'+
+          '<div style="font-size:.74rem;color:var(--muted);margin-top:2px">'+c.label+' · '+esc(forLabel)+'</div>'+
+        '</div>'+
+        '<button type="button" class="btn-note-del" data-id="'+n.id+'" style="border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:.85rem">حذف</button>'+
+      '</div>';
+    }
+
+    if(open.length){ html += open.map(noteRow).join(''); }
+    if(done.length){
+      html += '<details style="margin-top:14px"><summary style="cursor:pointer;color:var(--muted);font-size:.85rem">انجام‌شده‌ها ('+done.length+')</summary><div style="margin-top:8px">'+
+        done.map(noteRow).join('') + '</div></details>';
+    }
+
+    root.innerHTML = html;
+
+    var chosenCat = 'other';
+    root.querySelectorAll('.cat-pick').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        chosenCat = btn.getAttribute('data-cat');
+        root.querySelectorAll('.cat-pick').forEach(function(b){
+          b.style.background = (b===btn) ? 'var(--accent)' : 'var(--surface-2)';
+          b.style.color = (b===btn) ? 'var(--accent-ink)' : 'var(--text)';
+        });
+      });
+    });
+    var form = root.querySelector('#formAddNote');
+    form.addEventListener('submit', function(ev){
+      ev.preventDefault();
+      var text = root.querySelector('#noteText').value;
+      var forWho = root.querySelector('#noteFor').value;
+      addNote(chosenCat, forWho, text);
+      form.reset();
+      chosenCat = 'other';
+      root.querySelectorAll('.cat-pick').forEach(function(b,i){ b.style.background = (i===3)?'var(--accent)':'var(--surface-2)'; b.style.color=(i===3)?'var(--accent-ink)':'var(--text)'; });
+    });
+    root.querySelectorAll('.btn-note-toggle').forEach(function(btn){ btn.addEventListener('click', function(){ toggleNoteDone(btn.getAttribute('data-id'), btn.getAttribute('data-done')==='true'); }); });
+    root.querySelectorAll('.btn-note-del').forEach(function(btn){ btn.addEventListener('click', function(){ removeNote(btn.getAttribute('data-id')); }); });
+  }
+
+  function renderTracks(){
+    var root = document.getElementById('view-tracks');
+    var mine = tracksFor(currentPerson).sort(function(a,b){ return (a.kind===b.kind)?0:(a.kind==='urgent'?-1:1); });
+    var archived = archivedTracksFor(currentPerson);
+
+    var html = '<div style="display:flex;justify-content:flex-end;margin-bottom:12px">'+
+      '<button type="button" id="btnAddTrack" style="background:var(--accent);color:var(--accent-ink);border:none;border-radius:var(--radius-sm);padding:9px 16px;font-family:inherit;font-weight:600;font-size:.88rem;cursor:pointer">+ مسیر جدید</button></div>';
+
+    if(mine.length===0){
+      html += '<div style="padding:24px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:var(--radius-lg)">هنوز مسیری برای «'+esc(personInfo(currentPerson).name)+'» نیست.</div>';
+    }
+
+    mine.forEach(function(t){
+      var kindLabel = t.kind==='urgent' ? 'فوری/کاری' : 'خودخواسته';
+      html += '<div style="border:1px solid var(--border);background:var(--surface);border-radius:var(--radius-lg);padding:14px;margin-bottom:12px">'+
+        '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">'+
+          '<div><strong>'+esc(t.title)+'</strong><div style="font-size:.78rem;color:var(--muted)">'+kindLabel+(t.deadline? ' · ددلاین '+esc(t.deadline):'')+'</div></div>'+
+          '<div style="display:flex;gap:6px">'+
+            '<button type="button" class="btn-edit-track" data-id="'+t.id+'" style="border:1px solid var(--border);background:transparent;color:var(--text);border-radius:8px;padding:6px 10px;font-size:.78rem;cursor:pointer">ویرایش</button>'+
+            '<button type="button" class="btn-archive-track" data-id="'+t.id+'" style="border:1px solid var(--border);background:transparent;color:var(--urgent);border-radius:8px;padding:6px 10px;font-size:.78rem;cursor:pointer">آرشیو</button>'+
+          '</div>'+
+        '</div>'+
+        '<div style="margin-top:10px;display:flex;flex-direction:column;gap:6px">'+
+          (t.resources||[]).map(function(r){
+            var pill = r.status==='done' ? 'var(--good-bg);color:var(--good)' : (r.status==='current' ? 'var(--warn-bg);color:var(--warn)' : 'var(--surface-2);color:var(--muted)');
+            var label = r.status==='done' ? 'انجام‌شده' : (r.status==='current' ? 'فعلی' : 'در صف');
+            return '<div style="display:flex;align-items:center;gap:8px;font-size:.86rem">'+
+              '<span style="background:'+pill+';font-size:.72rem;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap">'+label+'</span>'+
+              '<span style="flex:1">'+esc(r.title)+'</span>'+
+              '<button type="button" class="btn-del-res" data-track="'+t.id+'" data-res="'+r.id+'" style="border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:.8rem">حذف</button>'+
+            '</div>';
+          }).join('')+
+        '</div>'+
+        '<form class="form-add-res" data-track="'+t.id+'" style="display:flex;gap:6px;margin-top:10px">'+
+          '<input type="text" placeholder="منبع یا مرحله بعدی…" required style="flex:1;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:8px;padding:7px 10px;font-family:inherit;font-size:.85rem">'+
+          '<button type="submit" style="border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:8px;padding:7px 12px;font-size:.82rem;cursor:pointer">افزودن</button>'+
+        '</form>'+
+      '</div>';
+    });
+
+    if(archived.length){
+      html += '<details style="margin-top:18px"><summary style="cursor:pointer;color:var(--muted);font-size:.85rem">مسیرهای آرشیوشده ('+archived.length+')</summary>'+
+        archived.map(function(t){
+          return '<div style="display:flex;justify-content:space-between;align-items:center;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:.86rem">'+
+            '<span>'+esc(t.title)+'</span>'+
+            '<button type="button" class="btn-unarchive-track" data-id="'+t.id+'" style="border:1px solid var(--border);background:transparent;color:var(--good);border-radius:8px;padding:5px 10px;font-size:.78rem;cursor:pointer">بازگردانی</button>'+
+          '</div>';
+        }).join('')+
+      '</details>';
+    }
+
+    root.innerHTML = html;
+
+    root.querySelector('#btnAddTrack').addEventListener('click', function(){ openTrackDialog(null); });
+    root.querySelectorAll('.btn-edit-track').forEach(function(btn){ btn.addEventListener('click', function(){ openTrackDialog(tracks[btn.getAttribute('data-id')]); }); });
+    root.querySelectorAll('.btn-archive-track').forEach(function(btn){ btn.addEventListener('click', function(){ patchTrack(btn.getAttribute('data-id'), {archived:true}); }); });
+    root.querySelectorAll('.btn-unarchive-track').forEach(function(btn){ btn.addEventListener('click', function(){ patchTrack(btn.getAttribute('data-id'), {archived:false}); }); });
+    root.querySelectorAll('.btn-del-res').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var tid = btn.getAttribute('data-track'), rid = btn.getAttribute('data-res');
+        var t = tracks[tid];
+        var resList = (t.resources||[]).filter(function(r){ return r.id!==rid; });
+        if(resList.length && !resList.some(function(r){return r.status==='current';})) resList[0].status='current';
+        patchTrack(tid, {resources: resList});
+      });
+    });
+    root.querySelectorAll('.form-add-res').forEach(function(form){
+      form.addEventListener('submit', function(ev){
+        ev.preventDefault();
+        var tid = form.getAttribute('data-track');
+        var input = form.querySelector('input');
+        var title = input.value.trim(); if(!title) return;
+        var t = tracks[tid];
+        var resList = (t.resources||[]).slice();
+        resList.push({id: uid(), title: title, status: resList.some(function(r){return r.status==='current';}) ? 'queued' : 'current'});
+        patchTrack(tid, {resources: resList});
+        input.value='';
+      });
+    });
+  }
+
+  function openTrackDialog(existing){
+    var tplShell = document.getElementById('tpl-dialog-shell').content.cloneNode(true);
+    var backdrop = tplShell.querySelector('.dlg-backdrop');
+    var box = tplShell.querySelector('.dlg-box');
+    var isEdit = !!(existing && existing.id);
+    box.innerHTML =
+      '<h3 style="margin:0 0 12px;font-family:var(--font-display)">'+(isEdit?'ویرایش مسیر':'مسیر جدید')+'</h3>'+
+      '<label style="display:block;font-size:.82rem;color:var(--muted);margin-bottom:4px">عنوان</label>'+
+      '<input id="dlgTitle" type="text" value="'+(isEdit?esc(existing.title):'')+'" style="width:100%;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:8px;padding:8px 10px;font-family:inherit;margin-bottom:10px">'+
+      '<label style="display:block;font-size:.82rem;color:var(--muted);margin-bottom:4px">نوع</label>'+
+      '<select id="dlgKind" style="width:100%;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:8px;padding:8px 10px;font-family:inherit;margin-bottom:10px">'+
+        '<option value="self"'+((!isEdit||existing.kind==='self')?' selected':'')+'>خودخواسته (میاد توی چرخش روزانه)</option>'+
+        '<option value="urgent"'+(isEdit&&existing.kind==='urgent'?' selected':'')+'>فوری/کاری (هر روز نشون داده می‌شه)</option>'+
+      '</select>'+
+      '<label style="display:block;font-size:.82rem;color:var(--muted);margin-bottom:4px">مال کیه</label>'+
+      '<select id="dlgOwner" style="width:100%;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:8px;padding:8px 10px;font-family:inherit;margin-bottom:10px">'+
+        allPeople().map(function(p){ return '<option value="'+p.id+'"'+((isEdit?existing.owner:currentPerson)===p.id?' selected':'')+'>'+esc(p.name)+'</option>'; }).join('')+
+        '<option value="shared"'+(isEdit&&existing.owner==='shared'?' selected':'')+'>مشترک</option>'+
+      '</select>'+
+      '<label style="display:block;font-size:.82rem;color:var(--muted);margin-bottom:4px">ددلاین (اختیاری، برای نوع فوری)</label>'+
+      '<input id="dlgDeadline" type="date" value="'+(isEdit?esc(existing.deadline||''):'')+'" style="width:100%;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:8px;padding:8px 10px;font-family:inherit;margin-bottom:16px">'+
+      '<div style="display:flex;gap:8px;justify-content:flex-end">'+
+        '<button type="button" id="dlgCancel" style="border:1px solid var(--border);background:transparent;color:var(--text);border-radius:8px;padding:8px 14px;font-family:inherit;cursor:pointer">انصراف</button>'+
+        '<button type="button" id="dlgSave" style="border:none;background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:8px 16px;font-family:inherit;font-weight:600;cursor:pointer">ذخیره</button>'+
+      '</div>';
+    document.body.appendChild(backdrop);
+    backdrop.addEventListener('click', function(ev){ if(ev.target===backdrop) backdrop.remove(); });
+    box.querySelector('#dlgCancel').addEventListener('click', function(){ backdrop.remove(); });
+    box.querySelector('#dlgSave').addEventListener('click', function(){
+      var title = box.querySelector('#dlgTitle').value.trim();
+      if(!title) return;
+      var t = isEdit ? Object.assign({}, existing) : {id: uid(), resources: [], archived:false};
+      t.title = title;
+      t.kind = box.querySelector('#dlgKind').value;
+      t.owner = box.querySelector('#dlgOwner').value;
+      t.deadline = box.querySelector('#dlgDeadline').value || '';
+      t.note = t.note || '';
+      writeTrack(t);
+      backdrop.remove();
+    });
+  }
+
+  function renderWeek(){
+    var root = document.getElementById('view-week');
+    var days = []; for(var i=6;i>=0;i--) days.push(addDays(today(), -i));
+    var myTracks = tracksFor(currentPerson);
+
+    var html = '<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:.82rem">'+
+      '<thead><tr><th style="text-align:right;padding:6px 8px;color:var(--muted);font-weight:500">مسیر</th>'+
+      days.map(function(d){ return '<th style="padding:6px 4px;color:var(--muted);font-weight:500;min-width:40px">'+weekdayShortFa(d)+'<br>'+dayNum(d)+'</th>'; }).join('')+
+      '</tr></thead><tbody>';
+
+    if(myTracks.length===0){
+      html += '<tr><td colspan="8" style="padding:16px;text-align:center;color:var(--muted)">مسیری نیست.</td></tr>';
+    }
+    myTracks.forEach(function(t){
+      html += '<tr><td style="padding:6px 8px;border-top:1px solid var(--border)">'+esc(t.title)+'</td>'+
+        days.map(function(d){
+          var mark = doneOn(currentPerson, t.id, d) ? '<span style="color:var(--good);font-weight:700">✓</span>'
+            : (isOff(currentPerson, t.id, d) ? '<span style="color:var(--warn)">🌿</span>' : '<span style="color:var(--border)">·</span>');
+          return '<td style="text-align:center;padding:6px 4px;border-top:1px solid var(--border)">'+mark+'</td>';
+        }).join('')+
+      '</tr>';
+    });
+    html += '</tbody></table></div>';
+    root.innerHTML = html;
+  }
+
+  function scoreBlock(period, title, sinceDateS, hint){
+    var rows = allPeople().map(function(p){ return {p:p, score: pointsSince(p.id, sinceDateS)}; });
+    var max = Math.max(1, rows[0].score, rows[1].score);
+    var tie = rows[0].score === rows[1].score;
+    var leader = tie ? null : (rows[0].score>rows[1].score ? rows[0].p : rows[1].p);
+    var bars = rows.map(function(r){
+      var pct = Math.round((r.score/max)*100);
+      var isLeader = leader && leader.id===r.p.id;
+      return '<div style="margin-bottom:10px">'+
+        '<div style="display:flex;justify-content:space-between;font-size:.86rem;margin-bottom:4px">'+
+          '<span>'+(isLeader?'👑 ':'')+esc(r.p.avatar)+' '+esc(r.p.name)+'</span><strong>'+r.score+'</strong>'+
+        '</div>'+
+        '<div style="background:var(--surface-2);border-radius:999px;height:10px;overflow:hidden">'+
+          '<div style="width:'+pct+'%;height:100%;background:var(--accent);border-radius:999px"></div>'+
+        '</div>'+
+      '</div>';
+    }).join('');
+    var verdict = tie ? 'فعلاً مساوی‌این.' : (esc(leader.name)+' جلوئه — '+hint);
+    var rewardBtn = (!tie) ? '<button type="button" class="btn-give-reward" data-period="'+period+'" data-person="'+leader.id+'" style="margin-top:8px;border:1px solid var(--good);background:transparent;color:var(--good);border-radius:8px;padding:6px 12px;font-size:.8rem;cursor:pointer">🎁 جایزه رو بهش دادم، ثبت کن</button>' : '';
+    return '<div style="border:1px solid var(--border);background:var(--surface);border-radius:var(--radius-lg);padding:16px;margin-bottom:14px">'+
+      '<div style="font-weight:700;margin-bottom:10px">'+esc(title)+'</div>'+bars+
+      '<div style="font-size:.84rem;color:var(--muted);margin-top:4px">'+verdict+'</div>'+rewardBtn+
+    '</div>';
+  }
+  function renderScore(){
+    var root = document.getElementById('view-score');
+    var html = scoreBlock('week', 'این هفته (۷ روز اخیر)', addDays(today(),-6), 'اگه تا آخر هفته همینجوری بمونه، نوبتِ یه شام بیرون یا یه جایزه کوچیک و دوستانه‌ست.')
+      + scoreBlock('month', 'این ماه (۳۰ روز اخیر)', addDays(today(),-29), 'برای جمع‌بندی ماهانه هم همین حساب کتاب برقراره.')
+      + '<div style="font-size:.8rem;color:var(--muted);padding:4px 2px 14px">'+
+          'امتیاز هر کار بر اساس سختیِ همون روزشه که خودتون موقع ثبت انتخاب می‌کنین (آسون +'+DIFF[0].points+'، معمولی +'+DIFF[1].points+'، سخت +'+DIFF[2].points+')، نه نوع مسیر. جایزه رو خودتون توافق می‌کنید — کوچیک و بی‌دردسر بمونه.'+
+        '</div>';
+    if(rewards.length){
+      html += '<div style="font-weight:700;margin-bottom:8px">تاریخچه جایزه‌ها</div>'+
+        rewards.slice(0,12).map(function(r){
+          var p = personInfo(r.personId);
+          return '<div style="font-size:.84rem;color:var(--muted);border-top:1px solid var(--border);padding:8px 0">'+
+            esc(r.date)+' — '+(r.period==='week'?'هفتگی':'ماهانه')+' — برنده: '+esc(p.name)+(r.note?' — «'+esc(r.note)+'»':'')+
+          '</div>';
+        }).join('');
+    }
+    root.innerHTML = html;
+
+    root.querySelectorAll('.btn-give-reward').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var period = btn.getAttribute('data-period'), personId = btn.getAttribute('data-person');
+        openSimpleDialog({
+          title: 'ثبت جایزه',
+          fieldLabel: 'جایزه چی بود؟ (اختیاری)',
+          placeholder: 'مثلاً: شام بیرون جمعه شب',
+          submitLabel: 'ثبت کن',
+          onSubmit: function(text){ addReward(period, personId, text.trim()); }
+        });
+      });
+    });
+  }
+
+  function pmsBannerHtml(){
+    var st = cycleStatus();
+    if(!st || !st.inPmsWindow) return '';
+    var owner = personInfo(st.ownerPersonId);
+    var msg = (currentPerson===st.ownerPersonId)
+      ? 'این روزا احتمالاً به پریودت نزدیکی (طبق تاریخی که ثبت کردی). به خودت سخت نگیر.'
+      : ('این روزا '+esc(owner.name)+' احتمالاً تو پنجره‌ی PMS‌ـه (طبق تاریخی که ثبت شده) — با ملایمت و صبر بیشتر کنارش باش.');
+    return '<div style="background:var(--warn-bg);color:var(--warn);border:1px solid var(--border);border-radius:var(--radius-md);padding:10px 14px;font-size:.85rem;margin-bottom:12px">🌷 '+msg+'</div>';
+  }
+  function waterMiniHtml(){
+    var c = waterCountFor(currentPerson, today());
+    var pct = Math.min(100, Math.round((c/8)*100));
+    return '<div style="display:flex;align-items:center;gap:10px;border:1px solid var(--border);background:var(--surface);border-radius:var(--radius-md);padding:10px 14px;margin-bottom:14px">'+
+      '<span style="font-size:1.1rem">💧</span>'+
+      '<div style="flex:1">'+
+        '<div style="font-size:.82rem;margin-bottom:4px">آب امروز: '+c+' از ۸ لیوان</div>'+
+        '<div style="background:var(--surface-2);border-radius:999px;height:8px;overflow:hidden"><div style="width:'+pct+'%;height:100%;background:var(--accent)"></div></div>'+
+      '</div>'+
+      '<button type="button" class="btn-water-dec" style="border:1px solid var(--border);background:transparent;color:var(--text);border-radius:8px;width:28px;height:28px;cursor:pointer;font-family:inherit">−</button>'+
+      '<button type="button" class="btn-water-inc" style="border:none;background:var(--accent);color:var(--accent-ink);border-radius:8px;width:28px;height:28px;cursor:pointer;font-family:inherit">+</button>'+
+    '</div>';
+  }
+  function renderCare(){
+    var root = document.getElementById('view-care');
+    var html = '';
+
+    html += '<div style="font-weight:700;margin-bottom:8px">آب روزانه — '+esc(personInfo(currentPerson).name)+'</div>';
+    html += waterMiniHtml();
+
+    html += '<div style="font-weight:700;margin:18px 0 6px">یادآور قرص / دارو</div>';
+    html += '<div style="font-size:.8rem;color:var(--muted);margin-bottom:10px">این صفحه نمی‌تونه خودش گوشی رو زنگ بزنه یا نوتیف بفرسته — فقط وضعیتش رو نگه می‌داره. برای زنگِ واقعی، یه آلارم با همین ساعت هم روی گوشیت تنظیم کن.</div>';
+    var myReminders = reminders.filter(function(r){ return r.personId===currentPerson && r.active; });
+    if(myReminders.length===0){
+      html += '<div style="padding:16px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:var(--radius-md);margin-bottom:10px">یادآوری ثبت نشده.</div>';
+    }
+    myReminders.forEach(function(r){
+      var taken = medTakenToday(r.id);
+      var due = nowTimeTehran() >= r.time;
+      html += '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--border);background:var(--surface);border-radius:var(--radius-md);padding:10px 14px;margin-bottom:8px">'+
+        '<div><strong>'+esc(r.label)+'</strong><div style="font-size:.78rem;color:var(--muted)">ساعت '+esc(r.time)+(taken?' · ✅ خورده شده':(due?' · ⏰ وقتشه':' · هنوز وقتش نشده'))+'</div></div>'+
+        '<div style="display:flex;gap:6px">'+
+          (taken
+            ? '<button type="button" class="btn-med-undo" data-id="'+r.id+'" style="border:1px solid var(--border);background:transparent;color:var(--muted);border-radius:8px;padding:6px 10px;font-size:.78rem;cursor:pointer">لغو</button>'
+            : '<button type="button" class="btn-med-take" data-id="'+r.id+'" style="border:none;background:var(--good);color:#fff;border-radius:8px;padding:6px 12px;font-size:.8rem;cursor:pointer">خوردم ✅</button>')+
+          '<button type="button" class="btn-med-del" data-id="'+r.id+'" style="border:1px solid var(--border);background:transparent;color:var(--urgent);border-radius:8px;padding:6px 10px;font-size:.78rem;cursor:pointer">حذف</button>'+
+        '</div>'+
+      '</div>';
+    });
+    html += '<form id="formAddReminder" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px">'+
+      '<input type="text" id="remLabel" placeholder="مثلاً: قرص ویتامین" required style="flex:2;min-width:140px;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:8px;padding:7px 10px;font-family:inherit;font-size:.85rem">'+
+      '<input type="time" id="remTime" required style="border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:8px;padding:7px 10px;font-family:inherit;font-size:.85rem">'+
+      '<button type="submit" style="border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:8px;padding:7px 14px;font-size:.82rem;cursor:pointer">افزودن یادآور</button>'+
+    '</form>';
+
+    html += '<div style="font-weight:700;margin:18px 0 6px">چرخه و پنجره PMS (اختیاری)</div>';
+    html += '<div style="font-size:.8rem;color:var(--muted);margin-bottom:10px">این فقط یه تخمینِ خودْگزارش‌شده‌ست، نه تشخیص پزشکی، و فقط بین شما دوتایی دیده می‌شه. هدفش اینه که اون یکی نفر بدونه کِی باید با ملایمت بیشتری کنارتون باشه.</div>';
+    var st = cycleStatus();
+    if(cycle && cycle.enabled){
+      var owner = personInfo(cycle.ownerPersonId);
+      html += '<div style="border:1px solid var(--border);background:var(--surface);border-radius:var(--radius-md);padding:12px 14px;margin-bottom:10px;font-size:.88rem">'+
+        'فعاله برای «'+esc(owner.name)+'» · آخرین شروع: '+esc(cycle.lastStart)+' · طول چرخه: '+esc(cycle.cycleLength)+' روز'+
+        (st ? '<br>الان روز '+st.cycleDay+' چرخه‌ست · '+(st.inPmsWindow?'<strong style="color:var(--warn)">تو پنجره احتمالی PMS</strong>':'خارج از پنجره PMS') : '')+
+      '</div>';
+    }
+    html += '<form id="formCycle" style="display:flex;flex-direction:column;gap:8px;max-width:360px">'+
+      '<label style="font-size:.82rem;display:flex;align-items:center;gap:6px"><input type="checkbox" id="cycEnabled" '+(cycle&&cycle.enabled?'checked':'')+'> فعال باشه</label>'+
+      '<label style="font-size:.82rem;color:var(--muted)">برای کی<select id="cycOwner" style="width:100%;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:8px;padding:7px;font-family:inherit;margin-top:3px">'+
+        allPeople().map(function(p){ return '<option value="'+p.id+'"'+(cycle&&cycle.ownerPersonId===p.id?' selected':'')+'>'+esc(p.name)+'</option>'; }).join('')+
+      '</select></label>'+
+      '<label style="font-size:.82rem;color:var(--muted)">تاریخ شروع آخرین پریود<input type="date" id="cycStart" value="'+(cycle?esc(cycle.lastStart||''):'')+'" style="width:100%;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:8px;padding:7px;font-family:inherit;margin-top:3px"></label>'+
+      '<label style="font-size:.82rem;color:var(--muted)">طول چرخه (روز)<input type="number" id="cycLen" min="18" max="45" value="'+(cycle?esc(cycle.cycleLength||28):28)+'" style="width:100%;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:8px;padding:7px;font-family:inherit;margin-top:3px"></label>'+
+      '<label style="font-size:.82rem;color:var(--muted)">چند روز قبلش به عنوان PMS حساب بشه<input type="number" id="cycPms" min="2" max="14" value="'+(cycle?esc(cycle.pmsWindowDays||7):7)+'" style="width:100%;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:8px;padding:7px;font-family:inherit;margin-top:3px"></label>'+
+      '<button type="submit" style="align-self:flex-start;border:none;background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:8px 16px;font-family:inherit;font-weight:600;cursor:pointer">ذخیره</button>'+
+    '</form>';
+
+    root.innerHTML = html;
+
+    root.querySelectorAll('.btn-water-inc').forEach(function(btn){ btn.addEventListener('click', function(){ setWater(currentPerson, today(), waterCountFor(currentPerson,today())+1); }); });
+    root.querySelectorAll('.btn-water-dec').forEach(function(btn){ btn.addEventListener('click', function(){ setWater(currentPerson, today(), waterCountFor(currentPerson,today())-1); }); });
+    root.querySelectorAll('.btn-med-take').forEach(function(btn){ btn.addEventListener('click', function(){ markMedTaken(btn.getAttribute('data-id'), currentPerson); }); });
+    root.querySelectorAll('.btn-med-undo').forEach(function(btn){ btn.addEventListener('click', function(){ unmarkMedTaken(btn.getAttribute('data-id')); }); });
+    root.querySelectorAll('.btn-med-del').forEach(function(btn){ btn.addEventListener('click', function(){ removeReminder(btn.getAttribute('data-id')); }); });
+    var formRem = root.querySelector('#formAddReminder');
+    if(formRem) formRem.addEventListener('submit', function(ev){
+      ev.preventDefault();
+      var label = root.querySelector('#remLabel').value.trim();
+      var time = root.querySelector('#remTime').value;
+      if(!label || !time) return;
+      addReminder(currentPerson, label, time);
+      formRem.reset();
+    });
+    var formCyc = root.querySelector('#formCycle');
+    if(formCyc) formCyc.addEventListener('submit', function(ev){
+      ev.preventDefault();
+      saveCycle({
+        enabled: root.querySelector('#cycEnabled').checked,
+        ownerPersonId: root.querySelector('#cycOwner').value,
+        lastStart: root.querySelector('#cycStart').value || '',
+        cycleLength: parseInt(root.querySelector('#cycLen').value,10) || 28,
+        pmsWindowDays: parseInt(root.querySelector('#cycPms').value,10) || 7
+      });
+    });
+  }
+
+  // ============================================================================================
+  // first-run setup screen (asks for sync config, or lets the person skip and stay local-only)
+  // ============================================================================================
+  function renderSetupScreen(){
+    var root = document.getElementById('setupScreen');
+    document.getElementById('appRoot').style.display = 'none';
+    root.style.display = 'block';
+    root.innerHTML =
+      '<div style="text-align:center;margin-bottom:18px"><div style="font-size:2.4rem">💗</div>'+
+      '<h1 style="font-family:var(--font-display);font-size:1.3rem;margin:6px 0 2px">مسیریاب روزانه</h1>'+
+      '<p style="color:var(--muted);font-size:.86rem;margin:0">قبل از شروع، یه بار همگام‌سازی رو تنظیم کن تا این گوشی و گوشیِ طرف مقابل با هم حرف بزنن.</p></div>'+
+      '<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;font-size:.84rem;line-height:1.9;color:var(--muted);margin-bottom:16px">'+
+        '۱. داخل تلگرام برو سراغ <b>BotFather@</b> و با <code>/newbot</code> یه ربات بساز (یکی برای این گوشی، یکی دیگه برای گوشیِ دیگه — هرکدوم جدا).<br>'+
+        '۲. برای هردو ربات: از BotFather، «Bot Settings» بعد «Bot to Bot» رو باز کن و فعالش کن.<br>'+
+        '۳. توکنِ ربات این گوشی رو زیر وارد کن، و توکنِ ربات گوشیِ دیگه رو هم همینجا بذار (فقط برای پیدا کردن شناسه‌ش).'+
+      '</div>'+
+      '<label class="field-label">توکن ربات همین گوشی</label>'+
+      '<input id="setupOwnToken" type="text" class="field-input" placeholder="123456789:AAExxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">'+
+      '<label class="field-label">توکن ربات گوشیِ دیگه</label>'+
+      '<input id="setupPeerToken" type="text" class="field-input" placeholder="987654321:BBExxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">'+
+      '<div id="setupMsg" style="font-size:.8rem;margin:10px 0;min-height:1.2em"></div>'+
+      '<button type="button" id="setupSave" class="btn-primary" style="width:100%;margin-bottom:10px">ذخیره و شروع</button>'+
+      '<button type="button" id="setupSkip" class="btn-ghost" style="width:100%">فعلاً رد شو، فقط همینجا کار کنم</button>';
+
+    root.querySelector('#setupSave').addEventListener('click', function(){
+      var own = root.querySelector('#setupOwnToken').value.trim();
+      var peer = root.querySelector('#setupPeerToken').value.trim();
+      var msgEl = root.querySelector('#setupMsg');
+      if(!own || !peer || own.indexOf(':')<0 || peer.indexOf(':')<0){
+        msgEl.textContent = 'هر دو توکن باید کامل وارد بشن.'; msgEl.style.color='var(--urgent)'; return;
+      }
+      saveSyncConfig(own, peer);
+      startApp();
+    });
+    root.querySelector('#setupSkip').addEventListener('click', function(){ startApp(); });
+  }
+
+  // ============================================================================================
+  // boot
+  // ============================================================================================
+  function startApp(){
+    document.getElementById('setupScreen').style.display = 'none';
+    document.getElementById('appRoot').style.display = 'block';
+    applyPalette(currentPalette);
+    loadLocal();
+    seedLocalDefaults();
+    rebuildDerived();
+    buildPersonSwitch();
+    buildTabs();
+    wireHeaderActions();
+    render();
+    renderConnBanner();
+    if(syncConfigured()) startSyncLoops();
+  }
+  function boot(){
+    loadSyncConfig();
+    var seenSetup = false;
+    try{ seenSetup = localStorage.getItem('rp_setup_seen')==='1'; }catch(e){}
+    if(!seenSetup){
+      try{ localStorage.setItem('rp_setup_seen','1'); }catch(e){}
+      renderSetupScreen();
+    } else {
+      startApp();
+    }
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
