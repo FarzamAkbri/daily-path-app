@@ -902,7 +902,7 @@
       body = '<div style="margin:8px 0;font-size:.92rem">✓ امروز ثبت شد — سختیِ «'+esc(d.label)+'» (+'+ (todayEntry.points!=null?todayEntry.points:d.points) +' امتیاز)'+
         ' <button type="button" class="btn-undo" data-entry="'+todayEntry.id+'" style="margin-right:8px;border:none;background:transparent;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:.82rem;font-family:inherit">لغو این ثبت</button></div>';
     } else if(isOffToday){
-      body = '<div style="margin:8px 0;color:var(--muted);font-size:.9rem">🌿 امروز این مسیر رو مرخصی گرفتی — رکوردت نمی‌شکنه.'+
+      body = '<div style="margin:8px 0;color:var(--muted);font-size:.9rem">🌿 امروز این مسیر رو مرخصی گرفتی'+(todayEntry.reason?' — دلیل: «'+esc(todayEntry.reason)+'»':'')+'. رکوردت نمی‌شکنه.'+
         ' <button type="button" class="btn-undo" data-entry="'+todayEntry.id+'" style="margin-right:8px;border:none;background:transparent;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:.82rem;font-family:inherit">لغو مرخصی</button></div>';
     } else {
       body = '<div style="font-family:var(--font-display);font-weight:700;font-size:1.05rem;margin:8px 0 6px">'+esc(resource.title)+'</div>'+
@@ -991,7 +991,18 @@
       btn.addEventListener('click', function(){
         var tid = btn.getAttribute('data-track');
         if(doneOn(currentPerson,tid,today()) || isOff(currentPerson,tid,today())) return;
-        addEntry({date:today(), personId:currentPerson, trackId:tid, resourceId:null, type:'off', points:0});
+        var trackTitle = tracks[tid] ? tracks[tid].title : '';
+        openSimpleDialog({
+          title: 'چرا امروز این مسیر رو کنار می‌ذاری؟',
+          fieldLabel: 'بدون یه دلیلِ واقعی، مرخصی ثبت نمی‌شه — «'+esc(trackTitle)+'» همچنان ناتموم می‌مونه',
+          placeholder: 'مثلاً: امروز کارِ پرس تا دیروقت طول کشید / مریض بودم...',
+          submitLabel: 'ثبتِ مرخصی با این دلیل',
+          onSubmit: function(text){
+            text = String(text||'').trim();
+            if(!text){ showToast('بدون نوشتن دلیل، مرخصی ثبت نمی‌شه'); return; }
+            addEntry({date:today(), personId:currentPerson, trackId:tid, resourceId:null, type:'off', points:0, reason:text.slice(0,200)});
+          }
+        });
       });
     });
     root.querySelectorAll('.btn-undo').forEach(function(btn){
