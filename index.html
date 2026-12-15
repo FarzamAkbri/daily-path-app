@@ -327,7 +327,21 @@
   // zero-dependency fallback — copy a small text block to the other phone through any app.
   // ============================================================================================
   var SYNC_MARK = '⟦SYNC⟧'; // ⟦SYNC⟧ — lets us ignore ordinary chat text if this ever shares a thread
+
+  // Phones with a Persian/Arabic keyboard routinely inject invisible bidi-control characters
+  // (RLM/LRM, embedding marks, zero-width joiners) around copy-pasted Latin/digit text, and
+  // people often paste BotFather's whole message instead of just the token line. Both look
+  // identical on screen but break a plain token check, so every token goes through this first.
+  function sanitizeToken(raw){
+    var s = String(raw||'');
+    s = s.replace(/[​-‏‪-‮⁦-⁩﻿]/g, ''); // invisible bidi/zero-width chars
+    s = s.trim();
+    var m = s.match(/(\d{5,}):([A-Za-z0-9_-]{30,})/); // pull the real token out of a longer paste
+    if(m) return m[1] + ':' + m[2];
+    return s;
+  }
   var tgOwnToken = null, tgPeerId = null;
+  var tgOwnUsername = null, tgPeerUsername = null;
   var tgLastUpdateId = 0;
   var outbox = [];
   var snapshotBuffers = {};
@@ -337,22 +351,78 @@
     try{
       tgOwnToken = localStorage.getItem('rp_tg_own_token') || null;
       tgPeerId = localStorage.getItem('rp_tg_peer_id') || null;
+      tgOwnUsername = localStorage.getItem('rp_tg_own_username') || null;
+      tgPeerUsername = localStorage.getItem('rp_tg_peer_username') || null;
       tgLastUpdateId = parseInt(localStorage.getItem('rp_tg_last_update') || '0', 10) || 0;
       outbox = JSON.parse(localStorage.getItem('rp_outbox') || '[]');
     }catch(e){ outbox = []; }
   }
-  function saveSyncConfig(ownToken, peerToken){
+  // Pulls a real Telegram bot-token shape out of a raw pasted string. People very
+  // often copy BotFather's whole reply ("Use this token...: 123:ABC ... keep it
+  // secret") instead of just the token line, so we search for the shape instead
+  // of trusting the field to contain nothing else.
+  function extractTgToken(raw){
+    var m = String(raw||'').match(/\d{5,}:[A-Za-z0-9_-]{25,}/);
+    return m ? m[0] : '';
+  }
+  // Validates both tokens against Telegram itself (not just their shape) before
+  // saving anything, and derives the peer's chat id from Telegram's own answer
+  // instead of parsing it out of the pasted string — that's what used to fail
+  // whenever the pasted text had anything extra in it.
+  function runTokenValidationAndSave(ownRaw, peerRaw, msgEl, onDone){
+    var ownTok = extractTgToken(ownRaw);
+    var peerTok = extractTgToken(peerRaw);
+    if(!ownTok || !peerTok){
+      msgEl.textContent = 'فرمت توکن پیدا نشد — فقط خودِ توکن رو پیست کن (همون چیزی که BotFather داد، بدون نوشته‌های اضافه‌ی دور و برش).';
+      msgEl.style.color = 'var(--urgent)';
+      return;
+    }
+    msgEl.textContent = 'در حال بررسیِ هر دو ربات با تلگرام…';
+    msgEl.style.color = 'var(--muted)';
+    Promise.all([
+      tgCall(ownTok, 'getMe', {}).catch(function(){ return null; }),
+      tgCall(peerTok, 'getMe', {}).catch(function(){ return null; })
+    ]).then(function(results){
+      var ownRes = results[0], peerRes = results[1];
+      if(!ownRes || !ownRes.ok){
+        msgEl.textContent = '❌ توکنِ ربات همین گوشی جواب نداد — دوباره از BotFather کپی‌ش کن (یا چک کن اینترنت وصله).';
+        msgEl.style.color = 'var(--urgent)';
+        return;
+      }
+      if(!peerRes || !peerRes.ok){
+        msgEl.textContent = '❌ توکنِ ربات گوشیِ دیگه جواب نداد. معمولاً یعنی یا توکن اشتباهه، یا به‌جایِ خودِ توکن یه تیکه از پیامِ BotFather پیست شده — از اون گوشی دوباره دقیقاً خودِ توکن رو کپی کن.';
+        msgEl.style.color = 'var(--urgent)';
+        return;
+      }
+      if(String(ownRes.result.id) === String(peerRes.result.id)){
+        msgEl.textContent = '⚠️ این دو توکن مال یه ربات واحدن — باید دو ربات جدا بسازی، یکی برای هر گوشی.';
+        msgEl.style.color = 'var(--urgent)';
+        return;
+      }
+      saveSyncConfig(ownTok, String(peerRes.result.id), peerRes.result.username||'', ownRes.result.username||'');
+      msgEl.textContent = '✅ وصل شد به ربات «'+(peerRes.result.username?('@'+peerRes.result.username):peerRes.result.first_name)+'».';
+      msgEl.style.color = 'var(--good)';
+      if(onDone) onDone();
+    });
+  }
+  function saveSyncConfig(ownToken, peerId, peerUsername, ownUsername){
     tgOwnToken = (ownToken||'').trim();
-    var peerId = (peerToken||'').trim().split(':')[0].trim();
-    tgPeerId = peerId;
+    tgPeerId = (peerId||'').trim();
+    tgOwnUsername = ownUsername||'';
+    tgPeerUsername = peerUsername||'';
     try{
       localStorage.setItem('rp_tg_own_token', tgOwnToken);
       localStorage.setItem('rp_tg_peer_id', tgPeerId);
+      localStorage.setItem('rp_tg_own_username', tgOwnUsername);
+      localStorage.setItem('rp_tg_peer_username', tgPeerUsername);
     }catch(e){}
   }
   function clearSyncConfig(){
-    tgOwnToken = null; tgPeerId = null;
-    try{ localStorage.removeItem('rp_tg_own_token'); localStorage.removeItem('rp_tg_peer_id'); }catch(e){}
+    tgOwnToken = null; tgPeerId = null; tgOwnUsername = null; tgPeerUsername = null;
+    try{
+      localStorage.removeItem('rp_tg_own_token'); localStorage.removeItem('rp_tg_peer_id');
+      localStorage.removeItem('rp_tg_own_username'); localStorage.removeItem('rp_tg_peer_username');
+    }catch(e){}
   }
   function syncConfigured(){ return !!(tgOwnToken && tgPeerId); }
 
@@ -372,6 +442,7 @@
   }
 
   var flushing = false;
+  var lastSyncErrorDesc = '';
   function flushOutbox(){
     if(flushing || !syncConfigured() || outbox.length===0) return;
     flushing = true;
@@ -382,9 +453,15 @@
       tgCall(tgOwnToken, 'sendMessage', {chat_id: tgPeerId, text: text, disable_notification:true})
         .then(function(res){
           if(res && res.ok){ outbox.shift(); persistOutbox(); step(); }
-          else { flushing=false; setSyncState('error'); }
+          else {
+            // Telegram answered but refused the message — almost always means
+            // Bot-to-Bot mode isn't actually on for one of the two bots, not
+            // a connectivity problem, so it gets its own banner message.
+            lastSyncErrorDesc = (res && res.description) || '';
+            flushing=false; setSyncState('rejected');
+          }
         })
-        .catch(function(){ flushing=false; setSyncState('error'); });
+        .catch(function(){ lastSyncErrorDesc=''; flushing=false; setSyncState('error'); });
     })();
   }
 
@@ -473,6 +550,14 @@
     if(!syncConfigured()){
       el.style.display='block';
       el.innerHTML = '<div style="background:var(--surface-2);color:var(--muted);border:1px solid var(--border);border-radius:var(--radius-md);padding:10px 14px;font-size:.84rem;margin-bottom:12px">این گوشی فعلاً به‌صورت محلیِ تنها کار می‌کنه. برای همگام‌سازی با گوشیِ دیگه، از ⚙️ «همگام‌سازی» رو تنظیم کن.</div>';
+      return;
+    }
+    if(syncState==='rejected' && outbox.length>0){
+      el.style.display='block';
+      el.innerHTML = '<div style="background:var(--warn-bg);color:var(--warn);border:1px solid var(--border);border-radius:var(--radius-md);padding:10px 14px;font-size:.84rem;margin-bottom:12px">'+
+        'تلگرام پیام رو رد کرد (نه مشکلِ اینترنت) — معمولاً یعنی حالتِ «Bot to Bot» روی یکی از دو ربات هنوز روشن نیست. دوباره از BotFather چک کن.'+
+        (lastSyncErrorDesc?('<div style="font-size:.74rem;opacity:.8;margin-top:4px">پیامِ تلگرام: '+esc(lastSyncErrorDesc)+'</div>'):'')+
+        ' تغییراتت همینجا امن ذخیره شدن و به‌محض حل‌شدن خودکار می‌رن.</div>';
       return;
     }
     if(syncState==='error' && outbox.length>0){
@@ -705,7 +790,7 @@
       '<hr style="border:none;border-top:1px solid var(--border);margin:4px 0 12px">'+
       '<div style="font-weight:700;margin-bottom:4px">🔄 همگام‌سازی (تلگرام)</div>'+
       '<div style="font-size:.78rem;color:var(--muted);margin-bottom:8px">'+
-        (syncConfigured() ? 'الان به گوشیِ دیگه وصله.' : 'هنوز تنظیم نشده — این گوشی فقط محلی کار می‌کنه.') +'</div>'+
+        (syncConfigured() ? ('متصل — این گوشی: '+(tgOwnUsername?'@'+esc(tgOwnUsername):'نامشخص')+' · گوشیِ دیگه: '+(tgPeerUsername?'@'+esc(tgPeerUsername):'نامشخص')) : 'هنوز تنظیم نشده — این گوشی فقط محلی کار می‌کنه.') +'</div>'+
       '<button type="button" id="popSyncSetup" class="btn-ghost" style="width:100%;margin-bottom:6px">'+(syncConfigured()?'تغییر تنظیمات همگام‌سازی':'تنظیم همگام‌سازی')+'</button>'+
       (syncConfigured() ? '<button type="button" id="popSyncRequest" class="btn-ghost" style="width:100%;margin-bottom:6px">📥 درخواست نسخه کامل از طرف مقابل</button>' : '')+
       '<button type="button" id="popManualIO" class="btn-ghost" style="width:100%">📤📥 خروجی/ورودی دستی (پشتیبان)</button>';
@@ -751,9 +836,12 @@
         '۳. اینجا توکنِ ربات همین گوشی رو وارد کن، و توکنِ ربات گوشیِ دیگه رو هم (فقط برای پیدا کردن شناسه‌ش استفاده می‌شه، هیچ‌وقت خودش جایی فرستاده نمی‌شه).'+
       '</div>'+
       '<label class="field-label">توکن ربات همین گوشی</label>'+
-      '<input id="dlgOwnToken" type="text" class="field-input" placeholder="123456789:AAExxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" value="'+esc(tgOwnToken||'')+'">'+
+      '<input id="dlgOwnToken" type="text" class="field-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="123456789:AAExxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" value="'+(tgOwnToken?esc(tgOwnToken):'')+'">'+
+      (tgOwnUsername?'<div style="font-size:.76rem;color:var(--good);margin:2px 0 8px">الان وصله به @'+esc(tgOwnUsername)+'</div>':'')+
       '<label class="field-label">توکن ربات گوشیِ دیگه</label>'+
-      '<input id="dlgPeerToken" type="text" class="field-input" placeholder="987654321:BBExxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" value="'+(tgPeerId?esc(tgPeerId)+':...':'')+'">'+
+      '<input id="dlgPeerToken" type="text" class="field-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="987654321:BBExxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" value="">'+
+      (tgPeerUsername?'<div style="font-size:.76rem;color:var(--good);margin:2px 0 8px">الان وصله به @'+esc(tgPeerUsername)+' — برای تغییر، توکنِ جدید رو اینجا پیست کن.</div>'+
+        '<div style="font-size:.76rem;color:var(--muted);margin:-4px 0 8px">خالی بذاری، همین اتصال فعلی حفظ می‌مونه.</div>':'')+
       '<div id="dlgSyncMsg" style="font-size:.8rem;margin:8px 0;min-height:1.2em"></div>'+
       '<div style="display:flex;gap:8px;justify-content:space-between;margin-top:10px;flex-wrap:wrap">'+
         '<button type="button" id="dlgClear" class="btn-ghost" style="color:var(--urgent)">پاک کردن تنظیمات</button>'+
@@ -768,27 +856,58 @@
     box.querySelector('#dlgCancel').addEventListener('click', function(){ backdrop.remove(); });
     box.querySelector('#dlgClear').addEventListener('click', function(){ clearSyncConfig(); setSyncState('unconfigured'); backdrop.remove(); showToast('تنظیمات همگام‌سازی پاک شد'); });
     box.querySelector('#dlgTest').addEventListener('click', function(){
-      var tok = box.querySelector('#dlgOwnToken').value.trim();
+      var ownTok = extractTgToken(box.querySelector('#dlgOwnToken').value);
+      var peerRaw = box.querySelector('#dlgPeerToken').value;
       var msgEl = box.querySelector('#dlgSyncMsg');
-      if(!tok){ msgEl.textContent='اول توکن ربات همین گوشی رو بنویس.'; msgEl.style.color='var(--urgent)'; return; }
-      msgEl.textContent='در حال تست…'; msgEl.style.color='var(--muted)';
-      tgCall(tok, 'getMe', {}).then(function(res){
-        if(res && res.ok){ msgEl.textContent='✅ وصل شد: '+(res.result.username?('@'+res.result.username):res.result.first_name); msgEl.style.color='var(--good)'; }
-        else{ msgEl.textContent='❌ این توکن کار نکرد.'; msgEl.style.color='var(--urgent)'; }
-      }).catch(function(){ msgEl.textContent='❌ الان نمی‌شه به تلگرام وصل شد (آفلاینی؟).'; msgEl.style.color='var(--urgent)'; });
+      if(!ownTok){ msgEl.textContent='اول توکنِ ربات همین گوشی رو درست پیست کن.'; msgEl.style.color='var(--urgent)'; return; }
+      msgEl.textContent='در حال تستِ ربات(ها)…'; msgEl.style.color='var(--muted)';
+      var calls = [tgCall(ownTok, 'getMe', {}).catch(function(){ return null; })];
+      var peerToTest = extractTgToken(peerRaw);
+      if(peerToTest) calls.push(tgCall(peerToTest, 'getMe', {}).catch(function(){ return null; }));
+      Promise.all(calls).then(function(results){
+        var ownRes = results[0];
+        var parts = [];
+        parts.push(ownRes && ownRes.ok ? ('✅ ربات این گوشی: @'+(ownRes.result.username||ownRes.result.first_name)) : '❌ توکنِ ربات این گوشی کار نکرد.');
+        if(results.length>1){
+          var peerRes = results[1];
+          parts.push(peerRes && peerRes.ok ? ('✅ ربات گوشیِ دیگه: @'+(peerRes.result.username||peerRes.result.first_name)) : '❌ توکنِ ربات گوشیِ دیگه کار نکرد.');
+        }
+        msgEl.innerHTML = parts.join('<br>');
+        msgEl.style.color = (ownRes && ownRes.ok) ? 'var(--good)' : 'var(--urgent)';
+      });
     });
     box.querySelector('#dlgSave').addEventListener('click', function(){
-      var own = box.querySelector('#dlgOwnToken').value.trim();
-      var peer = box.querySelector('#dlgPeerToken').value.trim();
-      if(!own || !peer || own.indexOf(':')<0 || peer.indexOf(':')<0){
-        var msgEl = box.querySelector('#dlgSyncMsg');
-        msgEl.textContent='هر دو توکن باید کامل وارد بشن (شکل عددها:حروف).'; msgEl.style.color='var(--urgent)'; return;
+      var ownRaw = box.querySelector('#dlgOwnToken').value;
+      var peerRaw = box.querySelector('#dlgPeerToken').value;
+      var msgEl = box.querySelector('#dlgSyncMsg');
+      var ownTok = extractTgToken(ownRaw);
+      if(!ownTok){
+        msgEl.textContent = 'توکنِ ربات همین گوشی رو درست پیست کن.'; msgEl.style.color='var(--urgent)'; return;
       }
-      saveSyncConfig(own, peer);
-      backdrop.remove();
-      showToast('همگام‌سازی تنظیم شد — در حال اتصال…');
-      startSyncLoops();
-      renderConnBanner();
+      // Empty peer field while a peer is already saved means "keep this
+      // connection as-is" — the field is deliberately never pre-filled with a
+      // fake value, so there's nothing ambiguous about an empty box here.
+      if(!peerRaw.trim() && tgPeerId){
+        msgEl.textContent = 'در حال بررسیِ ربات...'; msgEl.style.color='var(--muted)';
+        tgCall(ownTok, 'getMe', {}).then(function(ownRes){
+          if(!ownRes || !ownRes.ok){
+            msgEl.textContent = '❌ توکنِ ربات این گوشی جواب نداد.'; msgEl.style.color='var(--urgent)'; return;
+          }
+          saveSyncConfig(ownTok, tgPeerId, tgPeerUsername, ownRes.result.username||'');
+          msgEl.textContent = '✅ ذخیره شد.'; msgEl.style.color='var(--good)';
+          backdrop.remove(); showToast('همگام‌سازی به‌روزرسانی شد — در حال اتصال…'); startSyncLoops(); renderConnBanner();
+        });
+        return;
+      }
+      if(!peerRaw.trim()){
+        msgEl.textContent = 'توکنِ ربات گوشیِ دیگه رو هم وارد کن.'; msgEl.style.color='var(--urgent)'; return;
+      }
+      runTokenValidationAndSave(ownRaw, peerRaw, msgEl, function(){
+        backdrop.remove();
+        showToast('همگام‌سازی تنظیم شد — در حال اتصال…');
+        startSyncLoops();
+        renderConnBanner();
+      });
     });
   }
 
@@ -1424,22 +1543,28 @@
         '۳. توکنِ ربات این گوشی رو زیر وارد کن، و توکنِ ربات گوشیِ دیگه رو هم همینجا بذار (فقط برای پیدا کردن شناسه‌ش).'+
       '</div>'+
       '<label class="field-label">توکن ربات همین گوشی</label>'+
-      '<input id="setupOwnToken" type="text" class="field-input" placeholder="123456789:AAExxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">'+
+      '<input id="setupOwnToken" type="text" class="field-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="123456789:AAExxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">'+
       '<label class="field-label">توکن ربات گوشیِ دیگه</label>'+
-      '<input id="setupPeerToken" type="text" class="field-input" placeholder="987654321:BBExxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">'+
+      '<input id="setupPeerToken" type="text" class="field-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="987654321:BBExxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">'+
       '<div id="setupMsg" style="font-size:.8rem;margin:10px 0;min-height:1.2em"></div>'+
       '<button type="button" id="setupSave" class="btn-primary" style="width:100%;margin-bottom:10px">ذخیره و شروع</button>'+
       '<button type="button" id="setupSkip" class="btn-ghost" style="width:100%">فعلاً رد شو، فقط همینجا کار کنم</button>';
 
     root.querySelector('#setupSave').addEventListener('click', function(){
-      var own = root.querySelector('#setupOwnToken').value.trim();
-      var peer = root.querySelector('#setupPeerToken').value.trim();
+      var ownRaw = root.querySelector('#setupOwnToken').value;
+      var peerRaw = root.querySelector('#setupPeerToken').value;
       var msgEl = root.querySelector('#setupMsg');
-      if(!own || !peer || own.indexOf(':')<0 || peer.indexOf(':')<0){
-        msgEl.textContent = 'هر دو توکن باید کامل وارد بشن.'; msgEl.style.color='var(--urgent)'; return;
+      if(!ownRaw.trim() || !peerRaw.trim()){
+        msgEl.textContent = 'هر دو توکن رو وارد کن.'; msgEl.style.color='var(--urgent)'; return;
       }
-      saveSyncConfig(own, peer);
-      startApp();
+      var saveBtn = root.querySelector('#setupSave');
+      saveBtn.disabled = true;
+      runTokenValidationAndSave(ownRaw, peerRaw, msgEl, function(){
+        startApp();
+      });
+      // re-enable the button either way once Telegram answers, so a failed
+      // check can be retried without reloading the page
+      setTimeout(function(){ saveBtn.disabled = false; }, 4000);
     });
     root.querySelector('#setupSkip').addEventListener('click', function(){ startApp(); });
   }
