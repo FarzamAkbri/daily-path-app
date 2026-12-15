@@ -399,10 +399,40 @@
         msgEl.style.color = 'var(--urgent)';
         return;
       }
-      saveSyncConfig(ownTok, String(peerRes.result.id), peerRes.result.username||'', ownRes.result.username||'');
-      msgEl.textContent = '✅ وصل شد به ربات «'+(peerRes.result.username?('@'+peerRes.result.username):peerRes.result.first_name)+'».';
-      msgEl.style.color = 'var(--good)';
-      if(onDone) onDone();
+      // Both tokens are briefly in hand right now (only at setup time) — use
+      // that window to actually send a real message in both directions and
+      // read Telegram's literal answer, instead of saving blind and finding
+      // out it doesn't deliver only later, from the background sync loop.
+      msgEl.textContent = 'توکن‌ها معتبرن — الان یه پیامِ آزمایشی رفت‌وبرگشتی می‌فرستم تا مطمئن شیم واقعاً به هم می‌رسن…';
+      msgEl.style.color = 'var(--muted)';
+      var testText = SYNC_MARK + JSON.stringify({opId:uid(), coll:'_control', key:'ping', kind:'set', data:{}, ts:Date.now()});
+      Promise.all([
+        tgCall(ownTok, 'sendMessage', {chat_id:peerRes.result.id, text:testText, disable_notification:true}).catch(function(e){ return {ok:false, description:'خطای شبکه'}; }),
+        tgCall(peerTok, 'sendMessage', {chat_id:ownRes.result.id, text:testText, disable_notification:true}).catch(function(e){ return {ok:false, description:'خطای شبکه'}; })
+      ]).then(function(sendResults){
+        var fwd = sendResults[0], back = sendResults[1];
+        saveSyncConfig(ownTok, String(peerRes.result.id), peerRes.result.username||'', ownRes.result.username||'');
+        if(fwd.ok && back.ok){
+          msgEl.textContent = '✅ تست دوطرفه موفق بود — به ربات «'+(peerRes.result.username?('@'+peerRes.result.username):peerRes.result.first_name)+'» وصل شدی.';
+          msgEl.style.color = 'var(--good)';
+          setSyncState('ok');
+          if(onDone) onDone();
+          return;
+        }
+        // Saved anyway (the tokens themselves are real bots) but at least one
+        // direction was rejected by Telegram, not by this app — show exactly
+        // what Telegram said, since that's the only reliable way to tell
+        // "Bot to Bot isn't actually on" apart from every other possible cause.
+        var lines = [];
+        if(!fwd.ok) lines.push('این گوشی → گوشیِ دیگه: '+(fwd.description||'رد شد'));
+        if(!back.ok) lines.push('گوشیِ دیگه → این گوشی: '+(back.description||'رد شد'));
+        msgEl.innerHTML = '⚠️ تنظیمات ذخیره شد، ولی تلگرام پیامِ آزمایشی رو رد کرد:<br>'+lines.map(esc).join('<br>')+
+          '<br>این یعنی توکن‌ها درستن ولی «Bot to Bot» روی یکی از دو ربات هنوز واقعاً فعال نشده — از BotFather دوباره چک کن.';
+        msgEl.style.color = 'var(--urgent)';
+        lastSyncErrorDesc = lines.join(' / ');
+        setSyncState('rejected');
+        if(onDone) onDone();
+      });
     });
   }
   function saveSyncConfig(ownToken, peerId, peerUsername, ownUsername){
