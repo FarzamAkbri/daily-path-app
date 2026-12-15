@@ -574,6 +574,38 @@
     syncState = s;
     renderConnBanner();
   }
+  // A real, on-demand delivery test from settings — separate from the
+  // background sync loop, which only reports a problem once it happens to
+  // try sending something. "Shows connected" only ever meant the token and
+  // peer id were saved; this is the one place that actually proves delivery
+  // works, by sending one real message right now and reading Telegram's own
+  // answer back into the status line.
+  function runLiveConnectivityCheck(msgEl){
+    if(!syncConfigured() || !msgEl) return;
+    msgEl.textContent = 'در حال فرستادنِ یه پیامِ آزمایشیِ واقعی به گوشیِ دیگه…';
+    msgEl.style.color = 'var(--muted)';
+    var testOp = {opId:uid(), coll:'_control', key:'ping', kind:'set', data:{from:currentPerson}, ts:Date.now()};
+    tgCall(tgOwnToken, 'sendMessage', {chat_id: tgPeerId, text: SYNC_MARK+JSON.stringify(testOp), disable_notification:true})
+      .then(function(res){
+        if(res && res.ok){
+          msgEl.textContent = '✅ رسید. اگه گوشیِ دیگه هم باز باشه، تا چند ثانیه دیگه دریافتش می‌کنه.';
+          msgEl.style.color = 'var(--good)';
+          lastSyncErrorDesc = '';
+          setSyncState('ok');
+        } else {
+          msgEl.textContent = '❌ تلگرام ردش کرد: '+((res&&res.description)||'نامشخص')+' — این خطای خودِ تلگراممه، نه برنامه؛ معمولاً یعنی «Bot to Bot» روی یکی از دو ربات واقعاً روشن نیست.';
+          msgEl.style.color = 'var(--urgent)';
+          lastSyncErrorDesc = (res&&res.description)||'';
+          setSyncState('rejected');
+        }
+      })
+      .catch(function(){
+        msgEl.textContent = '❌ الان نمی‌شه به تلگرام وصل شد (اینترنتِ همین گوشی رو چک کن).';
+        msgEl.style.color = 'var(--urgent)';
+        setSyncState('error');
+      });
+    pollOnce();
+  }
   function renderConnBanner(){
     var el = document.getElementById('connBanner');
     if(!el) return;
@@ -820,8 +852,17 @@
       '<hr style="border:none;border-top:1px solid var(--border);margin:4px 0 12px">'+
       '<div style="font-weight:700;margin-bottom:4px">🔄 همگام‌سازی (تلگرام)</div>'+
       '<div style="font-size:.78rem;color:var(--muted);margin-bottom:8px">'+
-        (syncConfigured() ? ('متصل — این گوشی: '+(tgOwnUsername?'@'+esc(tgOwnUsername):'نامشخص')+' · گوشیِ دیگه: '+(tgPeerUsername?'@'+esc(tgPeerUsername):'نامشخص')) : 'هنوز تنظیم نشده — این گوشی فقط محلی کار می‌کنه.') +'</div>'+
+        (!syncConfigured() ? 'هنوز تنظیم نشده — این گوشی فقط محلی کار می‌کنه.' :
+         'ذخیره‌شده — این گوشی: '+(tgOwnUsername?'@'+esc(tgOwnUsername):'نامشخص')+' · گوشیِ دیگه: '+(tgPeerUsername?'@'+esc(tgPeerUsername):'نامشخص')+
+         '<br><span style="font-size:.76rem">'+
+           (syncState==='ok' ? '✅ آخرین بررسی: پیام‌ها رد و بدل شدن.' :
+            syncState==='rejected' ? '⚠️ تلگرام پیام رو رد کرد'+(lastSyncErrorDesc?(': '+esc(lastSyncErrorDesc)):'')+' — روی «بررسیِ وضعیتِ اتصال» بزن.' :
+            syncState==='error' ? '⚠️ الان نمی‌شه وصل شد (اینترنت رو چک کن).' :
+            'هنوز تست نشده — روی «بررسیِ وضعیتِ اتصال» بزن.') +
+         '</span>') +'</div>'+
       '<button type="button" id="popSyncSetup" class="btn-ghost" style="width:100%;margin-bottom:6px">'+(syncConfigured()?'تغییر تنظیمات همگام‌سازی':'تنظیم همگام‌سازی')+'</button>'+
+      (syncConfigured() ? '<button type="button" id="popSyncCheck" class="btn-ghost" style="width:100%;margin-bottom:6px">🔎 بررسیِ وضعیتِ اتصال الان</button>' : '')+
+      (syncConfigured() ? '<div id="popSyncCheckMsg" style="font-size:.78rem;margin-bottom:6px;min-height:1.1em"></div>' : '')+
       (syncConfigured() ? '<button type="button" id="popSyncRequest" class="btn-ghost" style="width:100%;margin-bottom:6px">📥 درخواست نسخه کامل از طرف مقابل</button>' : '')+
       '<button type="button" id="popManualIO" class="btn-ghost" style="width:100%">📤📥 خروجی/ورودی دستی (پشتیبان)</button>';
 
@@ -848,6 +889,8 @@
     });
     var btnReq = pop.querySelector('#popSyncRequest');
     if(btnReq) btnReq.addEventListener('click', function(){ requestSnapshot(); document.getElementById('settingsPop').style.display='none'; });
+    var btnCheck = pop.querySelector('#popSyncCheck');
+    if(btnCheck) btnCheck.addEventListener('click', function(){ runLiveConnectivityCheck(pop.querySelector('#popSyncCheckMsg')); });
     pop.querySelector('#popManualIO').addEventListener('click', function(){
       document.getElementById('settingsPop').style.display='none';
       showManualIODialog();
